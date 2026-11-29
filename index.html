@@ -99,8 +99,74 @@
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 
+
+<style id="airwatch-auth-styles">
+  #authPanel{min-height:100vh;background:radial-gradient(ellipse at 15% 15%,rgba(105,184,171,.24),transparent 35%),linear-gradient(135deg,#edf3eb,#f8f5ec 55%,#e3eee8)}
+  .auth-card{background:rgba(255,253,247,.94);border:1px solid #e3e8df;box-shadow:0 24px 70px rgba(24,62,58,.12);backdrop-filter:blur(14px)}
+  .auth-tab[aria-selected="true"]{background:#176b63;color:white}
+  .auth-field{width:100%;border:1px solid #d9ded5;border-radius:12px;padding:12px 14px;background:#fff;outline:none}
+  .auth-field:focus{border-color:#176b63;box-shadow:0 0 0 3px rgba(23,107,99,.12)}
+  #authMessage[data-kind="error"]{color:#b42318}
+  #authMessage[data-kind="success"]{color:#176b63}
+</style>
+
 </head>
 <body class="bg-zinc-100 text-zinc-900 min-h-screen">
+
+
+<!-- AUTHENTICATION -->
+<section id="authPanel" class="flex items-center justify-center px-4 py-10">
+  <div class="w-full max-w-md">
+    <div class="text-center mb-7">
+      <div class="mx-auto w-16 h-16 rounded-2xl grid place-items-center shadow-lg" style="background:linear-gradient(145deg,#104c49,#2b8879)">
+        <svg viewBox="0 0 64 64" class="w-12 h-12" aria-label="Logo AirWatch"><path d="M8 25c7-8 16-8 23 0 5 6 11 6 16 1M7 36c8-7 16-7 23 0 5 5 11 5 17 0M14 47c6-5 12-5 18 0" fill="none" stroke="#f4fff8" stroke-width="4.5" stroke-linecap="round"/><circle cx="49" cy="15" r="5" fill="#c8f2c9"/></svg>
+      </div>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-[#193b38]">AirWatch</h1>
+      <p class="mt-2 text-sm text-[#718080]">Dashboard Monitoring Kualitas Udara</p>
+    </div>
+
+    <div class="auth-card rounded-3xl p-6 sm:p-8">
+      <div class="grid grid-cols-2 gap-2 rounded-xl bg-[#edf1eb] p-1 mb-6">
+        <button id="showLoginTab" type="button" class="auth-tab rounded-lg px-3 py-2.5 text-sm font-semibold" aria-selected="true">Login</button>
+        <button id="showRegisterTab" type="button" class="auth-tab rounded-lg px-3 py-2.5 text-sm font-semibold text-[#52625e]" aria-selected="false">Register</button>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div><h2 class="text-xl font-bold text-[#193b38]">Selamat datang kembali</h2><p class="text-sm text-[#718080] mt-1">Masuk untuk melanjutkan ke dashboard AirWatch.</p></div>
+        <label class="block text-sm font-medium text-[#334747]">Email
+          <input id="loginEmail" class="auth-field mt-1.5" type="email" autocomplete="email" required placeholder="nama@email.com">
+        </label>
+        <label class="block text-sm font-medium text-[#334747]">Password
+          <input id="loginPassword" class="auth-field mt-1.5" type="password" autocomplete="current-password" required placeholder="Masukkan password">
+        </label>
+        <div class="text-right"><button id="forgotPassword" type="button" class="text-sm font-semibold text-[#176b63] hover:underline">Lupa password?</button></div>
+        <button id="loginSubmit" type="submit" class="w-full rounded-xl bg-[#176b63] px-4 py-3 text-sm font-bold text-white hover:bg-[#104c49]">Login</button>
+      </form>
+
+      <form id="registerForm" class="space-y-4 hidden">
+        <div><h2 class="text-xl font-bold text-[#193b38]">Buat akun AirWatch</h2><p class="text-sm text-[#718080] mt-1">Akun baru akan mendapatkan akses sebagai User.</p></div>
+        <label class="block text-sm font-medium text-[#334747]">Nama lengkap
+          <input id="registerName" class="auth-field mt-1.5" type="text" autocomplete="name" maxlength="100" required placeholder="Nama lengkap">
+        </label>
+        <label class="block text-sm font-medium text-[#334747]">Email
+          <input id="registerEmail" class="auth-field mt-1.5" type="email" autocomplete="email" required placeholder="nama@email.com">
+        </label>
+        <label class="block text-sm font-medium text-[#334747]">Password
+          <input id="registerPassword" class="auth-field mt-1.5" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimal 8 karakter">
+        </label>
+        <label class="block text-sm font-medium text-[#334747]">Konfirmasi password
+          <input id="registerConfirm" class="auth-field mt-1.5" type="password" autocomplete="new-password" minlength="8" required placeholder="Ulangi password">
+        </label>
+        <button id="registerSubmit" type="submit" class="w-full rounded-xl bg-[#176b63] px-4 py-3 text-sm font-bold text-white hover:bg-[#104c49]">Daftar</button>
+      </form>
+
+      <p id="authMessage" class="mt-4 min-h-5 text-sm" role="status" aria-live="polite"></p>
+      <p class="mt-5 border-t border-[#e8e4d9] pt-4 text-center text-xs text-[#87928d]">AirWatch · IoT Air Quality Platform</p>
+    </div>
+  </div>
+</section>
+
+<div id="appShell" class="hidden">
 
 <!-- Overlay mobile -->
 <div id="overlay" class="fixed inset-0 bg-zinc-950/60 z-30 hidden lg:hidden"></div>
@@ -128,7 +194,7 @@
     <button class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-left hover:bg-zinc-800 hover:text-white transition-colors" data-view="ai" data-active="0">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="5"/></svg>AI AirWatch
     </button>
-    <button class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-left hover:bg-zinc-800 hover:text-white transition-colors" data-view="settings" data-active="0">
+    <button id="settingsNav" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-left hover:bg-zinc-800 hover:text-white transition-colors" data-view="settings" data-active="0">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Pengaturan &amp; Kalibrasi
     </button>
   </nav>
@@ -157,6 +223,13 @@
       <div class="text-right num leading-tight">
         <p id="clock" class="text-sm font-semibold">--:--:-- WIB</p>
         <p id="dateStr" class="text-xs text-zinc-500">-</p>
+      </div>
+      <div class="flex items-center gap-2 border-l border-zinc-200 pl-3">
+        <div class="hidden sm:block text-right leading-tight">
+          <p id="accountName" class="text-xs font-semibold text-[#193b38]">Pengguna</p>
+          <p id="accountRole" class="text-[11px] text-zinc-500">User</p>
+        </div>
+        <button id="logoutBtn" type="button" class="rounded-full border border-zinc-300 px-3 py-2 text-xs font-semibold hover:bg-zinc-100">Keluar</button>
       </div>
     </div>
   </header>
@@ -457,6 +530,7 @@
   </main>
   <footer class="px-6 pb-6 text-xs text-zinc-400">AirWatch · Dashboard Monitoring Kualitas Udara</footer>
 </div>
+</div><!-- /appShell -->
 <script>
 
 /* ============================================================
@@ -1766,25 +1840,226 @@ $('menuBtn').addEventListener('click', openMenu);
 $('overlay').addEventListener('click', closeMenu);
 
 /* =========================
-   12. INISIALISASI
+   12. AUTENTIKASI SUPABASE
 ========================= */
 
-createAdditionalStatsCards();
-updateLogTableHeader();
+/*
+  Isi SUPABASE_ANON_KEY dengan Supabase publishable/anon key.
+  Gunakan key publik (anon/publishable), JANGAN service_role key.
+*/
+const SUPABASE_URL = 'https://jogmxpswkgmolqhqwjqg.supabase.co';
+const SUPABASE_ANON_KEY = 'ISI_SUPABASE_PUBLISHABLE_ANON_KEY_DI_SINI';
 
-loadLimits();
+let supabaseClient = null;
+let dashboardStarted = false;
+let currentAuthUser = null;
+let currentUserRole = 'User';
 
-initCharts();
+function authMessage(message, kind = '') {
+  const node = $('authMessage');
+  node.textContent = message;
+  node.dataset.kind = kind;
+}
 
-tickClock();
-setInterval(tickClock, 1000);
+function setAuthLoading(button, loading, normalText) {
+  button.disabled = loading;
+  button.textContent = loading ? 'Memproses...' : normalText;
+  button.classList.toggle('opacity-60', loading);
+  button.classList.toggle('cursor-not-allowed', loading);
+}
 
-renderStats();
-renderLog();
+function switchAuthMode(mode) {
+  const login = mode === 'login';
+  $('loginForm').classList.toggle('hidden', !login);
+  $('registerForm').classList.toggle('hidden', login);
+  $('showLoginTab').setAttribute('aria-selected', String(login));
+  $('showRegisterTab').setAttribute('aria-selected', String(!login));
+  $('showLoginTab').classList.toggle('text-[#52625e]', !login);
+  $('showRegisterTab').classList.toggle('text-[#52625e]', login);
+  authMessage('');
+}
 
-fetchRealData();
+function applyRoleAccess(user) {
+  // Role Admin hanya dibaca dari app_metadata yang tidak bisa diubah oleh user biasa.
+  currentUserRole = user?.app_metadata?.role === 'admin' ? 'Admin' : 'User';
+  $('accountName').textContent =
+    user?.user_metadata?.full_name ||
+    user?.email ||
+    'Pengguna';
+  $('accountRole').textContent = currentUserRole;
 
-setInterval(fetchRealData, 5000);
+  const isAdmin = currentUserRole === 'Admin';
+  $('settingsNav').classList.toggle('hidden', !isAdmin);
+
+  if (!isAdmin && document.querySelector('#view-settings:not(.hidden)')) {
+    showView('dashboard');
+  }
+}
+
+function showAuthenticatedApp(user) {
+  currentAuthUser = user;
+  $('authPanel').classList.add('hidden');
+  $('appShell').classList.remove('hidden');
+  applyRoleAccess(user);
+
+  if (!dashboardStarted) {
+    dashboardStarted = true;
+    createAdditionalStatsCards();
+    updateLogTableHeader();
+    initCharts();
+    tickClock();
+    setInterval(tickClock, 1000);
+    renderStats();
+    renderLog();
+    loadLimits();
+    fetchRealData();
+    setInterval(fetchRealData, 5000);
+  }
+}
+
+function showLoggedOutScreen() {
+  currentAuthUser = null;
+  currentUserRole = 'User';
+  $('appShell').classList.add('hidden');
+  $('authPanel').classList.remove('hidden');
+}
+
+async function initializeAuth() {
+  if (!window.supabase?.createClient) {
+    authMessage('Library Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.', 'error');
+    return;
+  }
+
+  if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes('ISI_SUPABASE_')) {
+    authMessage('Konfigurasi belum lengkap: masukkan Supabase publishable/anon key pada variabel SUPABASE_ANON_KEY di file ini.', 'error');
+    return;
+  }
+
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
+  );
+
+  const { data: { session }, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    authMessage('Gagal memeriksa sesi: ' + error.message, 'error');
+    return;
+  }
+
+  if (session?.user) showAuthenticatedApp(session.user);
+  else showLoggedOutScreen();
+
+  supabaseClient.auth.onAuthStateChange((_event, sessionNow) => {
+    if (sessionNow?.user) showAuthenticatedApp(sessionNow.user);
+    else showLoggedOutScreen();
+  });
+}
+
+$('showLoginTab').addEventListener('click', () => switchAuthMode('login'));
+$('showRegisterTab').addEventListener('click', () => switchAuthMode('register'));
+
+$('loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!supabaseClient) return authMessage('Supabase belum dikonfigurasi.', 'error');
+
+  const button = $('loginSubmit');
+  setAuthLoading(button, true, 'Login');
+  authMessage('Memeriksa akun...');
+
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: $('loginEmail').value.trim(),
+      password: $('loginPassword').value
+    });
+    if (error) throw error;
+    authMessage('Login berhasil.', 'success');
+  } catch (error) {
+    authMessage(error.message || 'Login gagal. Periksa email dan password.', 'error');
+  } finally {
+    setAuthLoading(button, false, 'Login');
+  }
+});
+
+$('registerForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!supabaseClient) return authMessage('Supabase belum dikonfigurasi.', 'error');
+
+  const password = $('registerPassword').value;
+  const confirmation = $('registerConfirm').value;
+  if (password.length < 8) return authMessage('Password minimal 8 karakter.', 'error');
+  if (password !== confirmation) return authMessage('Konfirmasi password tidak sama.', 'error');
+
+  const button = $('registerSubmit');
+  setAuthLoading(button, true, 'Daftar');
+  authMessage('Membuat akun...');
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: $('registerEmail').value.trim(),
+      password,
+      options: {
+        data: { full_name: $('registerName').value.trim() }
+      }
+    });
+    if (error) throw error;
+
+    if (data.session?.user) {
+      authMessage('Pendaftaran berhasil. Akun kamu memiliki role User.', 'success');
+    } else {
+      authMessage('Pendaftaran berhasil. Cek email untuk verifikasi akun sebelum login.', 'success');
+      switchAuthMode('login');
+      authMessage('Akun berhasil dibuat. Silakan verifikasi email, lalu login.', 'success');
+    }
+  } catch (error) {
+    authMessage(error.message || 'Pendaftaran gagal.', 'error');
+  } finally {
+    setAuthLoading(button, false, 'Daftar');
+  }
+});
+
+$('forgotPassword').addEventListener('click', async () => {
+  if (!supabaseClient) return authMessage('Supabase belum dikonfigurasi.', 'error');
+  const email = $('loginEmail').value.trim();
+  if (!email) {
+    authMessage('Masukkan email pada kolom Email terlebih dahulu.', 'error');
+    $('loginEmail').focus();
+    return;
+  }
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+    if (error) throw error;
+    authMessage('Jika email terdaftar, tautan reset password akan dikirim ke email tersebut.', 'success');
+  } catch (error) {
+    authMessage(error.message || 'Permintaan reset password gagal.', 'error');
+  }
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  if (!supabaseClient) return;
+  const button = $('logoutBtn');
+  button.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    alert('Logout gagal: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* Mulai aplikasi hanya setelah sesi Supabase diperiksa. */
+initializeAuth();
 
 </script>
 </body>
