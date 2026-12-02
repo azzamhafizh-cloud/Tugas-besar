@@ -139,7 +139,7 @@
   </nav>
   <div class="p-4 border-t border-zinc-800 text-xs text-zinc-500 space-y-1">
     <p>Firmware <span class="text-zinc-300">v1.0.0</span></p>
-    <p>ESP32 · PM2.5 Air Quality</p>
+    <p>ESP32 · Multi-sensor</p>
   </div>
 </aside>
 
@@ -153,7 +153,7 @@
       </button>
       <div class="min-w-0 flex-1">
         <h1 id="pageTitle" class="text-base sm:text-lg font-semibold truncate">Monitoring &amp; Kontrol Kualitas Udara</h1>
-        <p class="text-xs text-zinc-500 truncate">Sistem IoT berbasis ESP32 · PM2.5 Air Quality</p>
+        <p class="text-xs text-zinc-500 truncate">Sistem IoT berbasis ESP32 · Multi-sensor</p>
       </div>
       <div class="flex items-center gap-2 text-xs sm:text-sm border border-zinc-200 rounded-full px-3 py-1.5 bg-zinc-50">
         <span id="statusDot" class="w-2 h-2 rounded-full bg-zinc-900 pulse"></span>
@@ -221,9 +221,19 @@
         <p class="text-xs text-zinc-400 mt-1 flex justify-between"><span>0%</span><span>100%</span></p>
       </div>
       <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
+        <div class="flex justify-between text-sm text-zinc-500"><span>Partikulat · PM1.0</span><span>µg/m³</span></div>
+        <p class="mt-3 text-4xl font-semibold num"><span id="vPM1">--</span></p>
+        <p id="dPM1" class="text-xs mt-1 text-zinc-500">Belum tersedia · PMS5003</p>
+      </div>
+      <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <div class="flex justify-between text-sm text-zinc-500"><span>Partikulat · PM2.5</span><span>µg/m³</span></div>
         <p class="mt-3 text-4xl font-semibold num"><span id="vPM25">--</span></p>
         <p id="dPM25" class="text-xs mt-1 text-zinc-500">Belum tersedia · PMS5003</p>
+      </div>
+      <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
+        <div class="flex justify-between text-sm text-zinc-500"><span>Partikulat · PM10</span><span>µg/m³</span></div>
+        <p class="mt-3 text-4xl font-semibold num"><span id="vPM10">--</span></p>
+        <p id="dPM10" class="text-xs mt-1 text-zinc-500">Belum tersedia · PMS5003</p>
       </div>
       <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <div class="flex justify-between text-sm text-zinc-500"><span>Gas · MQ135</span><span>ADC</span></div>
@@ -257,7 +267,7 @@
       </div>
       <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <h2 class="font-semibold">Partikulat PMS5003</h2>
-        <p class="text-xs text-zinc-500 mb-3">PM2.5 · µg/m³</p>
+        <p class="text-xs text-zinc-500 mb-3">PM1.0, PM2.5, dan PM10 · µg/m³</p>
         <div class="chart-box"><canvas id="chartPPM"></canvas></div>
       </div>
     </div>
@@ -329,7 +339,7 @@
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-sm">
         <div class="border border-zinc-200 rounded-md p-3"><b>ESP32 DevKit</b><p class="text-xs text-zinc-500 mt-1">Pengolah data dan koneksi Wi-Fi</p></div>
-        <div class="border border-zinc-200 rounded-md p-3"><b>PMS5003</b><p class="text-xs text-zinc-500 mt-1">PM2.5</p></div>
+        <div class="border border-zinc-200 rounded-md p-3"><b>PMS5003</b><p class="text-xs text-zinc-500 mt-1">PM1.0, PM2.5, dan PM10</p></div>
         <div class="border border-zinc-200 rounded-md p-3"><b>MQ135 + DHT22</b><p class="text-xs text-zinc-500 mt-1">Gas ADC, suhu, dan kelembapan</p></div>
       </div>
     </div>
@@ -345,14 +355,16 @@
         <label class="text-sm">Suhu maksimum (°C)<input id="limitTemp" type="number" min="-40" max="80" step="0.1" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2"></label>
         <label class="text-sm">Kelembapan minimum (%)<input id="limitMinHumidity" type="number" min="0" max="100" step="0.1" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2"></label>
         <label class="text-sm">Kelembapan maksimum (%)<input id="limitMaxHumidity" type="number" min="0" max="100" step="0.1" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2"></label>
+        <label class="text-sm">PM1 maksimum (µg/m³)<input id="limitPM1" type="number" min="0" max="1000" step="1" placeholder="Nonaktif jika kosong" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2"></label>
         <label class="text-sm">PM2.5 maksimum (µg/m³)<input id="limitPM25" type="number" min="0" max="1000" step="1" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2"></label>
+        <label class="text-sm">PM10 maksimum (µg/m³)<input id="limitPM10" type="number" min="0" max="1000" step="1" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2"></label>
         <label class="text-sm">Gas MQ135 maksimum (ADC)<input id="limitGas" type="number" min="0" max="4095" step="1" placeholder="Nonaktif jika kosong" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2"></label>
       </div>
       <label class="mt-4 flex items-center gap-3 text-sm cursor-pointer">
         <input id="gasAlarmEnabled" type="checkbox" class="w-4 h-4 accent-zinc-900">
         Aktifkan alarm untuk batas gas MQ135
       </label>
-      <p class="text-xs text-zinc-500 mt-2">Kolom gas boleh dikosongkan untuk menonaktifkan batasnya. Nilai gas MQ135 merupakan ADC mentah (0–4095), bukan PPM.</p>
+      <p class="text-xs text-zinc-500 mt-2">Kolom PM1, PM10, dan gas boleh dikosongkan untuk menonaktifkan batasnya. Nilai gas MQ135 merupakan ADC mentah (0–4095), bukan PPM.</p>
       <div class="flex flex-wrap items-center gap-3 mt-4">
         <button id="saveLimits" class="bg-zinc-950 text-white text-sm px-4 py-2 rounded-md">Simpan Batas</button>
         <button id="reloadLimits" class="border border-zinc-300 text-sm px-4 py-2 rounded-md">Muat Ulang</button>
@@ -467,7 +479,9 @@ const MAXLOG = 25;
 const SENSOR_CONFIG = {
   temperature: { label: 'Suhu', unit: '°C', digits: 1 },
   humidity: { label: 'Kelembapan', unit: '%', digits: 1 },
+  pm1: { label: 'PM1.0', unit: 'µg/m³', digits: 1 },
   pm25: { label: 'PM2.5', unit: 'µg/m³', digits: 1 },
+  pm10: { label: 'PM10', unit: 'µg/m³', digits: 1 },
   gas_raw: { label: 'Gas MQ135', unit: 'ADC', digits: 0 }
 };
 
@@ -476,7 +490,9 @@ const S = {
     max_temperature: 50,
     min_humidity: 20,
     max_humidity: 80,
+    max_pm1: null,
     max_pm25: 35,
+    max_pm10: 50,
     max_gas_raw: null,
     gas_alarm_enabled: false
   },
@@ -484,7 +500,9 @@ const S = {
   series: {
     temperature: [],
     humidity: [],
+    pm1: [],
     pm25: [],
+    pm10: [],
     gas_raw: []
   },
   log: [],
@@ -572,7 +590,7 @@ function normalizeRow(row) {
 
   result.aqi = numeric(row.aqi);
 
-  const optionalKeys = ['pm25', 'gas_raw'];
+  const optionalKeys = ['pm1', 'pm25', 'pm10', 'gas_raw'];
 
   const allOptionalZero = optionalKeys.every(
     key => result[key] === 0
@@ -601,11 +619,13 @@ function statusFor(row) {
     values.temperature !== null && S.limits.max_temperature !== null && values.temperature > S.limits.max_temperature,
     values.humidity !== null && S.limits.min_humidity !== null && values.humidity < S.limits.min_humidity,
     values.humidity !== null && S.limits.max_humidity !== null && values.humidity > S.limits.max_humidity,
+    values.pm1 !== null && S.limits.max_pm1 !== null && values.pm1 > S.limits.max_pm1,
     values.pm25 !== null && S.limits.max_pm25 !== null && values.pm25 > S.limits.max_pm25,
+    values.pm10 !== null && S.limits.max_pm10 !== null && values.pm10 > S.limits.max_pm10,
     S.limits.gas_alarm_enabled === true && values.gas_raw !== null && S.limits.max_gas_raw !== null && values.gas_raw > S.limits.max_gas_raw
   ];
 
-  const hasData = [values.temperature, values.humidity, values.pm25, values.gas_raw].some(value => typeof value === 'number' && Number.isFinite(value));
+  const hasData = [values.temperature, values.humidity, values.pm1, values.pm25, values.pm10, values.gas_raw].some(value => typeof value === 'number' && Number.isFinite(value));
   if (!hasData) return 'Belum tersedia';
   return checks.some(Boolean) ? 'Waspada' : 'Aman';
 }
@@ -696,9 +716,25 @@ function initCharts() {
       labels: S.labels,
       datasets: [
         {
+          label: 'PM1.0',
+          data: S.series.pm1,
+          borderColor: '#52525b',
+          tension: 0.3,
+          pointRadius: 2,
+          spanGaps: false
+        },
+        {
           label: 'PM2.5',
           data: S.series.pm25,
           borderColor: '#09090b',
+          tension: 0.3,
+          pointRadius: 2,
+          spanGaps: false
+        },
+        {
+          label: 'PM10',
+          data: S.series.pm10,
+          borderColor: '#a1a1aa',
           tension: 0.3,
           pointRadius: 2,
           spanGaps: false
@@ -787,7 +823,9 @@ function createAdditionalStatsCards() {
   wrapper.className = 'grid grid-cols-1 md:grid-cols-3 gap-4';
 
   const sensors = [
-    ['PM2.5 (µg/m³)', 'sPM25']
+    ['PM1.0 (µg/m³)', 'sPM1'],
+    ['PM2.5 (µg/m³)', 'sPM25'],
+    ['PM10 (µg/m³)', 'sPM10']
   ];
 
   sensors.forEach(([label, prefix]) => {
@@ -840,7 +878,9 @@ function renderStats() {
   updateStatCard('sH', S.stats.humidity);
   updateStatCard('sP', S.stats.gas_raw);
 
+  updateStatCard('sPM1', S.stats.pm1);
   updateStatCard('sPM25', S.stats.pm25);
+  updateStatCard('sPM10', S.stats.pm10);
 
   const summary = keys.map(key => {
     return `${SENSOR_CONFIG[key].label}: ${S.stats[key].count} data`;
@@ -858,7 +898,9 @@ function updateDashboardUI(row) {
 
   const t = values.temperature;
   const h = values.humidity;
+  const pm1 = values.pm1;
   const pm25 = values.pm25;
+  const pm10 = values.pm10;
   const gas = values.gas_raw;
   const aqi = values.aqi;
 
@@ -867,7 +909,9 @@ function updateDashboardUI(row) {
 
   setMetric('vTemp', t);
   setMetric('vHum', h);
+  setMetric('vPM1', pm1);
   setMetric('vPM25', pm25);
+  setMetric('vPM10', pm10);
   setMetric('vGas', gas, 0);
   setMetric('vAqi', aqi, 0);
 
@@ -877,8 +921,14 @@ function updateDashboardUI(row) {
   $('dHum').textContent =
     h === null ? 'Sensor DHT22 belum tersedia' : 'Data asli DHT22';
 
+  $('dPM1').textContent =
+    pm1 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
+
   $('dPM25').textContent =
     pm25 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
+
+  $('dPM10').textContent =
+    pm10 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
 
   $('dGas').textContent =
     gas === null ? 'Belum tersedia · MQ135' : 'Nilai ADC mentah, bukan PPM';
@@ -986,7 +1036,9 @@ function renderDiagnostics(row) {
   const fields = [
     ['DHT22 · Suhu', values.temperature],
     ['DHT22 · Kelembapan', values.humidity],
+    ['PMS5003 · PM1.0', values.pm1],
     ['PMS5003 · PM2.5', values.pm25],
+    ['PMS5003 · PM10', values.pm10],
     ['MQ135 · ADC', values.gas_raw],
     ['AQI', values.aqi]
   ];
@@ -1098,7 +1150,9 @@ function updateLogTableHeader() {
     <th class="px-5 py-2.5 font-medium">Waktu (WIB)</th>
     <th class="px-3 py-2.5 font-medium">Suhu</th>
     <th class="px-3 py-2.5 font-medium">Kelembapan</th>
+    <th class="px-3 py-2.5 font-medium">PM1.0</th>
     <th class="px-3 py-2.5 font-medium">PM2.5</th>
+    <th class="px-3 py-2.5 font-medium">PM10</th>
     <th class="px-3 py-2.5 font-medium">Gas ADC</th>
     <th class="px-3 py-2.5 font-medium">AQI</th>
     <th class="px-3 py-2.5 font-medium">Status</th>
@@ -1121,7 +1175,9 @@ function renderLog() {
         <td class="px-5 py-2.5">${row.time}</td>
         <td class="px-3 py-2.5">${format(row.temperature)}</td>
         <td class="px-3 py-2.5">${format(row.humidity)}</td>
+        <td class="px-3 py-2.5">${format(row.pm1)}</td>
         <td class="px-3 py-2.5">${format(row.pm25)}</td>
+        <td class="px-3 py-2.5">${format(row.pm10)}</td>
         <td class="px-3 py-2.5">${format(row.gas_raw)}</td>
         <td class="px-3 py-2.5">${format(row.aqi)}</td>
         <td class="px-3 py-2.5">
@@ -1137,7 +1193,7 @@ function renderLog() {
     `).join('')
     : `
       <tr>
-        <td colspan="7" class="px-5 py-8 text-center text-zinc-500">
+        <td colspan="9" class="px-5 py-8 text-center text-zinc-500">
           Belum ada data untuk filter ini.
         </td>
       </tr>
@@ -1165,7 +1221,9 @@ $('btnCsv').addEventListener('click', () => {
     'Waktu WIB',
     'Suhu C',
     'Kelembapan %',
+    'PM1 ugm3',
     'PM2.5 ugm3',
+    'PM10 ugm3',
     'Gas ADC',
     'AQI',
     'Status'
@@ -1178,7 +1236,9 @@ $('btnCsv').addEventListener('click', () => {
       row.time,
       row.temperature,
       row.humidity,
+      row.pm1,
       row.pm25,
+      row.pm10,
       row.gas_raw,
       row.aqi,
       row.status
@@ -1530,7 +1590,9 @@ const LIMIT_FIELDS = {
   max_temperature: 'limitTemp',
   min_humidity: 'limitMinHumidity',
   max_humidity: 'limitMaxHumidity',
+  max_pm1: 'limitPM1',
   max_pm25: 'limitPM25',
+  max_pm10: 'limitPM10',
   max_gas_raw: 'limitGas'
 };
 
@@ -1595,7 +1657,9 @@ function readLimitsFromForm() {
     max_temperature: [-40, 80, 'Suhu maksimum harus antara -40 sampai 80°C.'],
     min_humidity: [0, 100, 'Kelembapan minimum harus antara 0 sampai 100%.'],
     max_humidity: [0, 100, 'Kelembapan maksimum harus antara 0 sampai 100%.'],
+    max_pm1: [0, 1000, 'Batas PM1 harus antara 0 sampai 1000.'],
     max_pm25: [0, 1000, 'Batas PM2.5 harus antara 0 sampai 1000.'],
+    max_pm10: [0, 1000, 'Batas PM10 harus antara 0 sampai 1000.'],
     max_gas_raw: [0, 4095, 'Batas gas MQ135 harus antara 0 sampai 4095.']
   };
 
