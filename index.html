@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AirWatch · Dashboard Monitoring IoT</title>
-<!-- AirWatch favicon: logo khusus untuk ikon tab browser -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23104c49'/%3E%3Cstop offset='1' stop-color='%232b8879'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M13 25c7-8 16-8 23 0 5 6 11 6 16 1M11 35c8-7 16-7 23 0 5 5 11 5 17 0M16 45c6-5 12-5 18 0' fill='none' stroke='%23f4fff8' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='17' r='5' fill='%23c8f2c9'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23176b63'/%3E%3Cpath d='M13 25c7-8 16-8 23 0 5 6 11 6 16 1M11 35c8-7 16-7 23 0 5 5 11 5 17 0M16 45c6-5 12-5 18 0' fill='none' stroke='%23f4fff8' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='17' r='5' fill='%23c8f2c9'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#176b63">
@@ -29,7 +28,6 @@
 <style id="airwatch-editorial-redesign">
   :root{--aw-ink:#172b2b;--aw-muted:#718080;--aw-teal:#176b63;--aw-teal-dark:#104c49;--aw-cream:#f6f3e9;--aw-line:#e8e4d9}
   body{background:#f5f3ec!important;color:var(--aw-ink)!important}
-  /* Convert the old side navigation into the slim horizontal navigation in the reference. */
   #sidebar{position:sticky!important;inset:0 0 auto 0!important;width:100%!important;height:auto!important;min-height:68px;transform:none!important;background:#fffdf7!important;color:#334747!important;border-bottom:1px solid var(--aw-line);box-shadow:0 5px 24px rgba(28,48,44,.045);flex-direction:row!important;align-items:center;z-index:50}
   #sidebar>div:first-child{padding:12px 22px!important;border:0!important;flex-shrink:0}
   #sidebar>div:first-child .w-9{background:#dcece6!important;color:#145c55!important;border-radius:12px!important}
@@ -69,9 +67,7 @@
   @media(max-width:700px){#sidebar{align-items:stretch;flex-direction:column!important}#sidebar>div:first-child{padding:10px 18px 2px!important}#sidebar nav{padding:4px 12px 10px!important}#sidebar nav button{font-size:12px;padding:8px 11px!important}header>div{padding:12px 16px!important}main{padding:16px!important}.aw-feature{padding:8px 5px}.aw-feature small{white-space:normal}}
 </style>
 
-
 <style id="airwatch-soft-motion">
-  /* Gerakan halus supaya dashboard terasa lebih hidup, tanpa mengganggu pembacaan data. */
   @keyframes awFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
   @keyframes awFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-12px,0)}}
   @keyframes awDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-14px,10px) scale(1.06)}}
@@ -98,16 +94,11 @@
   button:active{transform:scale(.98)}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
-
-
-
 </head>
 <body class="bg-zinc-100 text-zinc-900 min-h-screen">
 
-
 <div id="appShell">
 
-<!-- Overlay mobile -->
 <div id="overlay" class="fixed inset-0 bg-zinc-950/60 z-30 hidden lg:hidden"></div>
 
 <!-- SIDEBAR -->
@@ -138,7 +129,7 @@
     </button>
   </nav>
   <div class="p-4 border-t border-zinc-800 text-xs text-zinc-500 space-y-1">
-    <p>Firmware <span class="text-zinc-300">v1.0.0</span></p>
+    <p>Firmware <span id="sidebarFwVersion" class="text-zinc-300">v1.0.0</span></p>
     <p>ESP32 · Multi-sensor</p>
   </div>
 </aside>
@@ -163,14 +154,13 @@
         <p id="clock" class="text-sm font-semibold">--:--:-- WIB</p>
         <p id="dateStr" class="text-xs text-zinc-500">-</p>
       </div>
-      </div>
-    </header>
+    </div>
+  </header>
 
   <main class="p-4 sm:p-6 space-y-6">
 
   <!-- ============ VIEW 1: DASHBOARD ============ -->
   <section id="view-dashboard" class="space-y-6">
-    <!-- AIRWATCH HERO: visual direction inspired by the supplied landing-page reference -->
     <div class="aw-hero relative overflow-hidden rounded-[28px] text-white">
       <div class="aw-hero-glow aw-glow-one"></div><div class="aw-hero-glow aw-glow-two"></div>
       <div class="relative z-10 max-w-3xl px-6 py-12 sm:px-10 sm:py-16">
@@ -195,6 +185,7 @@
       <div class="aw-feature"><span class="aw-feature-icon">✳</span><div><b>AI Intelligence</b><small>Analisis & prediksi</small></div></div>
       <div class="aw-feature"><span class="aw-feature-icon">▤</span><div><b>Data Terintegrasi</b><small>Supabase & Vercel</small></div></div>
     </div>
+
     <!-- Banner -->
     <div id="banner" class="rounded-lg border p-4 sm:p-5 flex items-start gap-4">
       <div id="bannerIcon" class="w-10 h-10 rounded-full grid place-items-center text-lg font-bold flex-shrink-0">✓</div>
@@ -204,7 +195,7 @@
       </div>
     </div>
 
-    <!-- Metric cards: nilai hanya ditampilkan jika tersedia dari telemetry -->
+    <!-- Metric cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <div class="flex justify-between text-sm text-zinc-500"><span>Suhu · DHT22</span><span>°C</span></div>
@@ -253,9 +244,12 @@
 
     <!-- Status perangkat -->
     <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
-      <h2 class="font-semibold">Status Perangkat</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-semibold">Status Perangkat</h2>
+        <span id="dashFwBadge" class="text-xs rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 px-3 py-1 font-medium">Firmware: v1.0.0</span>
+      </div>
       <p class="text-sm text-zinc-600 mt-2">Dashboard membaca data telemetry asli dari ESP32 melalui Supabase. Parameter yang belum dikirim perangkat akan ditandai belum tersedia.</p>
-      <p class="text-xs text-zinc-500 mt-2">Sensor yang direncanakan: PMS5003, MQ135, dan DHT22. Saat ini hanya parameter yang benar-benar tersedia di database yang ditampilkan sebagai angka.</p>
+      <p class="text-xs text-zinc-500 mt-2">Sensor yang direncanakan: PMS5003, MQ135, dan DHT22. Pembaruan firmware dapat dilakukan jarak jauh melalui menu <b>Pengaturan &amp; Kalibrasi → OTA Firmware Update</b>.</p>
     </div>
 
     <!-- Charts -->
@@ -326,7 +320,7 @@
     </div>
   </section>
 
-  <!-- ============ VIEW 3: SETTINGS ============ -->
+  <!-- ============ VIEW 3: SETTINGS & OTA ============ -->
   <section id="view-settings" class="space-y-6 hidden">
     <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
       <h2 class="font-semibold">Sumber Data Perangkat</h2>
@@ -334,7 +328,7 @@
       <div class="mt-4 rounded-md bg-zinc-50 border border-zinc-200 p-3 text-sm">
         <p><b>Alur data:</b></p>
         <p class="mt-1">ESP32 + PMS5003 + MQ135 + DHT22 → Supabase Edge Function → Supabase Database → Vercel API → Dashboard</p>
-        <p class="text-xs text-zinc-500 mt-2">Endpoint: <code>/api/telemetry?limit=20</code></p>
+        <p class="text-xs text-zinc-500 mt-2">Endpoint: <code>/api/telemetry?limit=20</code> · <code>/api/ota</code></p>
         <p class="text-xs text-zinc-500 mt-1">Pembaruan otomatis setiap 5 detik · waktu ditampilkan dalam WIB.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-sm">
@@ -343,6 +337,85 @@
         <div class="border border-zinc-200 rounded-md p-3"><b>MQ135 + DHT22</b><p class="text-xs text-zinc-500 mt-1">Gas ADC, suhu, dan kelembapan</p></div>
       </div>
     </div>
+
+    <!-- KARTU OTA FIRMWARE UPDATE -->
+    <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-semibold">OTA Firmware Update (Over-The-Air)</h2>
+            <span id="otaStatusBadge" class="text-xs rounded-full bg-emerald-100 text-emerald-900 px-2.5 py-0.5 font-medium">Up to date</span>
+          </div>
+          <p class="text-sm text-zinc-500 mt-1">Unggah file binary firmware (<code>.bin</code>) hasil kompilasi Arduino IDE untuk memperbarui ESP32 secara nirkabel melalui internet.</p>
+        </div>
+        <button id="btnOtaRefresh" type="button" class="border border-zinc-300 text-xs px-3 py-1.5 rounded-full hover:bg-zinc-100">Cek Status OTA</button>
+      </div>
+
+      <!-- Ringkasan Versi Perangkat vs Server -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-sm">
+        <div class="rounded-xl bg-[#f3f7f2] border border-[#e5e8df] p-3.5">
+          <p class="text-xs text-zinc-500">Versi Perangkat Aktif</p>
+          <p id="otaDeviceVersion" class="text-lg font-bold text-[#155c55] mt-0.5 num">v1.0.0</p>
+          <p id="otaDeviceLastSeen" class="text-[11px] text-zinc-500 mt-1">Node: ESP32-AIRWATCH</p>
+        </div>
+        <div class="rounded-xl bg-[#f3f7f2] border border-[#e5e8df] p-3.5">
+          <p class="text-xs text-zinc-500">Versi Target di Server</p>
+          <p id="otaTargetVersion" class="text-lg font-bold text-zinc-900 mt-0.5 num">v1.0.0</p>
+          <p id="otaPublishedAt" class="text-[11px] text-zinc-500 mt-1">Belum ada rilis OTA</p>
+        </div>
+        <div class="rounded-xl bg-[#f3f7f2] border border-[#e5e8df] p-3.5">
+          <p class="text-xs text-zinc-500">Status Sinkronisasi ESP32</p>
+          <p id="otaSyncState" class="text-sm font-semibold text-zinc-800 mt-1">Menunggu pengecekan</p>
+          <p id="otaFileInfo" class="text-[11px] text-zinc-500 mt-1 truncate">File: -</p>
+        </div>
+      </div>
+
+      <!-- Form Upload Firmware Baru -->
+      <form id="otaUploadForm" class="mt-5 pt-5 border-t border-zinc-100 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <label class="text-sm">
+            Versi Firmware Baru
+            <input id="otaVersionInput" type="text" required placeholder="Contoh: v1.1.0" pattern="^v?\d+\.\d+\.\d+$" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm">
+            <span class="text-[11px] text-zinc-400">Format semver: v1.1.0</span>
+          </label>
+          <label class="text-sm md:col-span-2">
+            File Binary Firmware (<code>.bin</code>)
+            <input id="otaFileInput" type="file" accept=".bin,application/octet-stream" required class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-1.5 text-sm bg-white file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#e6f0eb] file:text-[#155e55] hover:file:bg-[#dcece6]">
+            <span id="otaSelectedFileMeta" class="text-[11px] text-zinc-400">Arduino IDE: Sketch → Export Compiled Binary (.bin), maks. 4 MB.</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <label class="text-sm md:col-span-2">
+            Catatan Rilis (Changelog)
+            <input id="otaNotesInput" type="text" maxlength="200" placeholder="Contoh: Kalibrasi MQ135 & perbaikan pembacaan PMS5003" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm">
+          </label>
+          <label class="flex items-center gap-2.5 text-sm cursor-pointer pb-2">
+            <input id="otaForceUpdate" type="checkbox" class="w-4 h-4 accent-[#176b63]">
+            <span>Paksa install ulang meski versi sama</span>
+          </label>
+        </div>
+
+        <!-- Progress Bar Upload -->
+        <div id="otaProgressWrap" class="hidden space-y-1.5">
+          <div class="flex justify-between text-xs text-zinc-600">
+            <span id="otaProgressLabel">Mengunggah firmware ke server...</span>
+            <span id="otaProgressPct" class="num font-semibold">0%</span>
+          </div>
+          <div class="h-2 bg-zinc-100 rounded-full overflow-hidden">
+            <div id="otaProgressBar" class="bar h-full bg-[#176b63] rounded-full" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btnOtaDeploy" type="submit" class="bg-zinc-950 text-white text-sm px-5 py-2 rounded-md">Unggah &amp; Terbitkan OTA</button>
+          <button id="btnOtaCancel" type="button" class="hidden border border-red-200 text-red-700 text-sm px-4 py-2 rounded-full hover:bg-red-50">Batalkan Antrean OTA</button>
+        </div>
+        <p id="otaMessage" class="text-xs text-zinc-500" aria-live="polite">Siap menerima file binary firmware ESP32.</p>
+      </form>
+    </div>
+
+    <!-- KARTU BATAS PARAMETER -->
     <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -371,6 +444,7 @@
       </div>
       <p id="limitMessage" class="text-xs text-zinc-500 mt-2" aria-live="polite">Mengambil konfigurasi perangkat dari server.</p>
     </div>
+
     <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
       <h2 class="font-semibold">Status Sensor &amp; Debug</h2>
       <p class="text-sm text-zinc-500 mt-1">Status berdasarkan ketersediaan kolom pada data telemetry terakhir.</p>
@@ -462,15 +536,9 @@
   </main>
   <footer class="px-6 pb-6 text-xs text-zinc-400">AirWatch · Dashboard Monitoring Kualitas Udara</footer>
 </div>
-</div><!-- /appShell -->
+</div>
+
 <script>
-
-/* ============================================================
-   AIRWATCH DASHBOARD
-   Multi-sensor: DHT22, PMS5003, MQ135
-   Data: Supabase melalui Vercel API
-   ============================================================ */
-
 const $ = id => document.getElementById(id);
 
 const MAXPTS = 20;
@@ -496,6 +564,14 @@ const S = {
     max_gas_raw: null,
     gas_alarm_enabled: false
   },
+  ota: {
+    device_version: 'v1.0.0',
+    target_version: 'v1.0.0',
+    firmware_url: null,
+    file_name: null,
+    force_update: false,
+    updated_at: null
+  },
   labels: [],
   series: {
     temperature: [],
@@ -519,16 +595,12 @@ let lastRecordTimestamp = null;
 ========================= */
 
 const numeric = value => {
-  if (value === null || value === undefined || value === '') {
-    return null;
-  }
-
+  if (value === null || value === undefined || value === '') return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 };
 
-const clamp = (value, min, max) =>
-  Math.min(max, Math.max(min, value));
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 function fmtTime(date) {
   return new Intl.DateTimeFormat('id-ID', {
@@ -552,7 +624,6 @@ function formatDate(date) {
 
 function tickClock() {
   const now = new Date();
-
   $('clock').textContent = fmtTime(now) + ' WIB';
   $('dateStr').textContent = formatDate(now);
 }
@@ -560,52 +631,30 @@ function tickClock() {
 function setOnline(online, message) {
   $('statusText').textContent =
     message || (online ? 'Online - ESP32-AIRWATCH' : 'Offline - ESP32-AIRWATCH');
-
   $('statusDot').className =
-    'w-2 h-2 rounded-full ' +
-    (online ? 'bg-zinc-900 pulse' : 'bg-zinc-400');
+    'w-2 h-2 rounded-full ' + (online ? 'bg-zinc-900 pulse' : 'bg-zinc-400');
 }
 
 function setMetric(id, value, digits = 1) {
-  $(id).textContent =
-    value === null ? '--' : Number(value).toFixed(digits);
+  $(id).textContent = value === null ? '--' : Number(value).toFixed(digits);
 }
 
-/*
-  Data lama dari firmware DHT22-only pernah mengirim
-  placeholder 0 untuk seluruh sensor tambahan.
-
-  Jika semua parameter tambahan dan AQI bernilai 0
-  dalam satu baris, baris tersebut dianggap data placeholder.
-
-  Nilai nol individual tetap dipertahankan jika ada
-  parameter tambahan lain yang memiliki nilai.
-*/
 function normalizeRow(row) {
   const result = {};
-
   for (const key of Object.keys(SENSOR_CONFIG)) {
     result[key] = numeric(row[key]);
   }
-
   result.aqi = numeric(row.aqi);
+  result.firmware_version = row.firmware_version || null;
 
   const optionalKeys = ['pm1', 'pm25', 'pm10', 'gas_raw'];
-
-  const allOptionalZero = optionalKeys.every(
-    key => result[key] === 0
-  );
-
+  const allOptionalZero = optionalKeys.every(key => result[key] === 0);
   const aqiZero = result.aqi === 0;
 
   if (allOptionalZero && aqiZero) {
-    optionalKeys.forEach(key => {
-      result[key] = null;
-    });
-
+    optionalKeys.forEach(key => { result[key] = null; });
     result.aqi = null;
   }
-
   return result;
 }
 
@@ -634,9 +683,7 @@ function statusFor(row) {
    3. CHART
 ========================= */
 
-Chart.defaults.font.family =
-  'ui-sans-serif, system-ui, sans-serif';
-
+Chart.defaults.font.family = 'ui-sans-serif, system-ui, sans-serif';
 Chart.defaults.color = '#71717a';
 
 function initCharts() {
@@ -671,41 +718,12 @@ function initCharts() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      interaction: {
-        mode: 'index',
-        intersect: false
-      },
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { boxWidth: 12 }
-        }
-      },
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
       scales: {
-        x: {
-          grid: { display: false },
-          ticks: { maxTicksLimit: 6 }
-        },
-        y: {
-          position: 'left',
-          suggestedMin: 15,
-          suggestedMax: 40,
-          grid: { color: '#f4f4f5' },
-          title: {
-            display: true,
-            text: '°C'
-          }
-        },
-        y1: {
-          position: 'right',
-          min: 0,
-          max: 100,
-          grid: { drawOnChartArea: false },
-          title: {
-            display: true,
-            text: '%'
-          }
-        }
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 6 } },
+        y: { position: 'left', suggestedMin: 15, suggestedMax: 40, grid: { color: '#f4f4f5' }, title: { display: true, text: '°C' } },
+        y1: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, title: { display: true, text: '%' } }
       }
     }
   });
@@ -715,58 +733,19 @@ function initCharts() {
     data: {
       labels: S.labels,
       datasets: [
-        {
-          label: 'PM1.0',
-          data: S.series.pm1,
-          borderColor: '#52525b',
-          tension: 0.3,
-          pointRadius: 2,
-          spanGaps: false
-        },
-        {
-          label: 'PM2.5',
-          data: S.series.pm25,
-          borderColor: '#09090b',
-          tension: 0.3,
-          pointRadius: 2,
-          spanGaps: false
-        },
-        {
-          label: 'PM10',
-          data: S.series.pm10,
-          borderColor: '#a1a1aa',
-          tension: 0.3,
-          pointRadius: 2,
-          spanGaps: false
-        }
+        { label: 'PM1.0', data: S.series.pm1, borderColor: '#52525b', tension: 0.3, pointRadius: 2, spanGaps: false },
+        { label: 'PM2.5', data: S.series.pm25, borderColor: '#09090b', tension: 0.3, pointRadius: 2, spanGaps: false },
+        { label: 'PM10', data: S.series.pm10, borderColor: '#a1a1aa', tension: 0.3, pointRadius: 2, spanGaps: false }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      interaction: {
-        mode: 'index',
-        intersect: false
-      },
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { boxWidth: 12 }
-        }
-      },
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
       scales: {
-        x: {
-          grid: { display: false },
-          ticks: { maxTicksLimit: 6 }
-        },
-        y: {
-          beginAtZero: true,
-          grid: { color: '#f4f4f5' },
-          title: {
-            display: true,
-            text: 'µg/m³'
-          }
-        }
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 6 } },
+        y: { beginAtZero: true, grid: { color: '#f4f4f5' }, title: { display: true, text: 'µg/m³' } }
       }
     }
   });
@@ -778,11 +757,7 @@ function updateCharts() {
 
 function clearSeries() {
   S.labels.length = 0;
-
-  Object.values(S.series).forEach(series => {
-    series.length = 0;
-  });
-
+  Object.values(S.series).forEach(series => { series.length = 0; });
   S.log = [];
   S.stats = {};
 }
@@ -793,29 +768,13 @@ function clearSeries() {
 
 function calculateStats(values) {
   const valid = values.filter(value => value !== null);
-
-  if (!valid.length) {
-    return {
-      count: 0,
-      min: null,
-      avg: null,
-      max: null
-    };
-  }
-
+  if (!valid.length) return { count: 0, min: null, avg: null, max: null };
   const sum = valid.reduce((total, value) => total + value, 0);
-
-  return {
-    count: valid.length,
-    min: Math.min(...valid),
-    avg: sum / valid.length,
-    max: Math.max(...valid)
-  };
+  return { count: valid.length, min: Math.min(...valid), avg: sum / valid.length, max: Math.max(...valid) };
 }
 
 function createAdditionalStatsCards() {
   const grid = document.querySelector('#view-analytics > div');
-
   if (!grid || $('extraSensorStats')) return;
 
   const wrapper = document.createElement('div');
@@ -830,38 +789,22 @@ function createAdditionalStatsCards() {
 
   sensors.forEach(([label, prefix]) => {
     const card = document.createElement('div');
-
-    card.className =
-      'bg-white border border-zinc-200 rounded-lg shadow-sm p-5';
-
+    card.className = 'bg-white border border-zinc-200 rounded-lg shadow-sm p-5';
     card.innerHTML = `
       <h3 class="font-semibold text-sm">${label}</h3>
       <div class="grid grid-cols-3 gap-2 mt-3 text-center">
-        <div>
-          <p class="text-xs text-zinc-500">Min</p>
-          <p id="${prefix}min" class="text-xl font-semibold num">-</p>
-        </div>
-        <div>
-          <p class="text-xs text-zinc-500">Rata-rata</p>
-          <p id="${prefix}avg" class="text-xl font-semibold num">-</p>
-        </div>
-        <div>
-          <p class="text-xs text-zinc-500">Maks</p>
-          <p id="${prefix}max" class="text-xl font-semibold num">-</p>
-        </div>
+        <div><p class="text-xs text-zinc-500">Min</p><p id="${prefix}min" class="text-xl font-semibold num">-</p></div>
+        <div><p class="text-xs text-zinc-500">Rata-rata</p><p id="${prefix}avg" class="text-xl font-semibold num">-</p></div>
+        <div><p class="text-xs text-zinc-500">Maks</p><p id="${prefix}max" class="text-xl font-semibold num">-</p></div>
       </div>
     `;
-
     wrapper.appendChild(card);
   });
-
   grid.after(wrapper);
 }
 
 function updateStatCard(prefix, stats) {
-  const format = value =>
-    value === null ? '-' : value.toFixed(1);
-
+  const format = value => value === null ? '-' : value.toFixed(1);
   $(prefix + 'min').textContent = format(stats.min);
   $(prefix + 'avg').textContent = format(stats.avg);
   $(prefix + 'max').textContent = format(stats.max);
@@ -869,23 +812,16 @@ function updateStatCard(prefix, stats) {
 
 function renderStats() {
   const keys = Object.keys(SENSOR_CONFIG);
-
-  keys.forEach(key => {
-    S.stats[key] = calculateStats(S.series[key]);
-  });
+  keys.forEach(key => { S.stats[key] = calculateStats(S.series[key]); });
 
   updateStatCard('sT', S.stats.temperature);
   updateStatCard('sH', S.stats.humidity);
   updateStatCard('sP', S.stats.gas_raw);
-
   updateStatCard('sPM1', S.stats.pm1);
   updateStatCard('sPM25', S.stats.pm25);
   updateStatCard('sPM10', S.stats.pm10);
 
-  const summary = keys.map(key => {
-    return `${SENSOR_CONFIG[key].label}: ${S.stats[key].count} data`;
-  });
-
+  const summary = keys.map(key => `${SENSOR_CONFIG[key].label}: ${S.stats[key].count} data`);
   $('sCount').textContent = summary.join(' · ');
 }
 
@@ -895,6 +831,11 @@ function renderStats() {
 
 function updateDashboardUI(row) {
   const values = normalizeRow(row);
+
+  if (values.firmware_version) {
+    S.ota.device_version = values.firmware_version;
+    renderOtaStatus();
+  }
 
   const t = values.temperature;
   const h = values.humidity;
@@ -915,72 +856,36 @@ function updateDashboardUI(row) {
   setMetric('vGas', gas, 0);
   setMetric('vAqi', aqi, 0);
 
-  $('dTemp').textContent =
-    t === null ? 'Sensor DHT22 belum tersedia' : 'Data asli DHT22';
+  $('dTemp').textContent = t === null ? 'Sensor DHT22 belum tersedia' : 'Data asli DHT22';
+  $('dHum').textContent = h === null ? 'Sensor DHT22 belum tersedia' : 'Data asli DHT22';
+  $('dPM1').textContent = pm1 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
+  $('dPM25').textContent = pm25 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
+  $('dPM10').textContent = pm10 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
+  $('dGas').textContent = gas === null ? 'Belum tersedia · MQ135' : 'Nilai ADC mentah, bukan PPM';
+  $('dAqi').textContent = aqi === null ? 'Belum tersedia dari perangkat' : 'Nilai AQI dari perangkat';
 
-  $('dHum').textContent =
-    h === null ? 'Sensor DHT22 belum tersedia' : 'Data asli DHT22';
-
-  $('dPM1').textContent =
-    pm1 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
-
-  $('dPM25').textContent =
-    pm25 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
-
-  $('dPM10').textContent =
-    pm10 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
-
-  $('dGas').textContent =
-    gas === null ? 'Belum tersedia · MQ135' : 'Nilai ADC mentah, bukan PPM';
-
-  $('dAqi').textContent =
-    aqi === null ? 'Belum tersedia dari perangkat' : 'Nilai AQI dari perangkat';
-
-  $('bTemp').style.width =
-    t === null || S.limits.max_temperature === null || S.limits.max_temperature <= 0
-      ? '0%'
-      : clamp(t / S.limits.max_temperature * 100, 0, 100) + '%';
-
-  $('bHum').style.width =
-    h === null ? '0%' : clamp(h, 0, 100) + '%';
-
-  $('bGas').style.width =
-    gas === null ? '0%' : clamp(gas / 4095 * 100, 0, 100) + '%';
-
-  $('bAqi').style.width =
-    aqi === null ? '0%' : clamp(aqi / 500 * 100, 0, 100) + '%';
-
+  $('bTemp').style.width = t === null || S.limits.max_temperature === null || S.limits.max_temperature <= 0 ? '0%' : clamp(t / S.limits.max_temperature * 100, 0, 100) + '%';
+  $('bHum').style.width = h === null ? '0%' : clamp(h, 0, 100) + '%';
+  $('bGas').style.width = gas === null ? '0%' : clamp(gas / 4095 * 100, 0, 100) + '%';
+  $('bAqi').style.width = aqi === null ? '0%' : clamp(aqi / 500 * 100, 0, 100) + '%';
   $('tempLimitLabel').textContent = `${S.limits.max_temperature ?? 'Nonaktif'}°C`;
 
   $('aqiCat').textContent = aqi === null
     ? 'Kategori: belum tersedia'
-    : `Kategori: ${
-        aqi <= 50 ? 'Baik' :
-        aqi <= 100 ? 'Sedang' :
-        aqi <= 150 ? 'Tidak sehat bagi kelompok sensitif' :
-        aqi <= 200 ? 'Tidak sehat' :
-        aqi <= 300 ? 'Sangat tidak sehat' :
-        'Berbahaya'
-      }`;
+    : `Kategori: ${aqi <= 50 ? 'Baik' : aqi <= 100 ? 'Sedang' : aqi <= 150 ? 'Tidak sehat bagi kelompok sensitif' : aqi <= 200 ? 'Tidak sehat' : aqi <= 300 ? 'Sangat tidak sehat' : 'Berbahaya'}`;
 
   const status = statusFor(values);
   const neutral = status === 'Belum tersedia';
 
   $('banner').className =
     'rounded-lg border p-4 sm:p-5 flex items-start gap-4 ' +
-    (status === 'Waspada'
-      ? 'bg-amber-50 border-amber-300 text-amber-950'
-      : 'bg-white border-zinc-200 text-zinc-900');
+    (status === 'Waspada' ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-white border-zinc-200 text-zinc-900');
 
   $('bannerIcon').className =
     'w-10 h-10 rounded-full grid place-items-center text-lg font-bold flex-shrink-0 ' +
-    (status === 'Waspada'
-      ? 'bg-amber-200 text-amber-900'
-      : 'bg-zinc-100 text-zinc-900');
+    (status === 'Waspada' ? 'bg-amber-200 text-amber-900' : 'bg-zinc-100 text-zinc-900');
 
-  $('bannerIcon').textContent =
-    status === 'Waspada' ? '!' : neutral ? '–' : '✓';
-
+  $('bannerIcon').textContent = status === 'Waspada' ? '!' : neutral ? '–' : '✓';
   $('bannerTitle').textContent = neutral
     ? 'Data parameter untuk penilaian belum tersedia'
     : status === 'Aman'
@@ -988,39 +893,22 @@ function updateDashboardUI(row) {
       : 'Peringatan: batas parameter terlampaui';
 
   $('bannerMsg').textContent =
-    `Data terakhir ${label} WIB. ` +
-    `Suhu ${t === null ? 'belum tersedia' : t + ' °C'}, ` +
-    `PM2.5 ${pm25 === null ? 'belum tersedia' : pm25 + ' µg/m³'}. ` +
-    'Parameter kosong tidak digunakan dalam penilaian.';
+    `Data terakhir ${label} WIB. Suhu ${t === null ? 'belum tersedia' : t + ' °C'}, PM2.5 ${pm25 === null ? 'belum tersedia' : pm25 + ' µg/m³'}. Parameter kosong tidak digunakan dalam penilaian.`;
 
   S.labels.push(label);
-
-  Object.keys(S.series).forEach(key => {
-    S.series[key].push(values[key]);
-  });
+  Object.keys(S.series).forEach(key => { S.series[key].push(values[key]); });
 
   if (S.labels.length > MAXPTS) {
     S.labels.shift();
-
-    Object.values(S.series).forEach(series => {
-      series.shift();
-    });
+    Object.values(S.series).forEach(series => { series.shift(); });
   }
 
   updateCharts();
 
-  S.log.unshift({
-    time: label,
-    ...values,
-    status
-  });
-
-  if (S.log.length > MAXLOG) {
-    S.log.pop();
-  }
+  S.log.unshift({ time: label, ...values, status });
+  if (S.log.length > MAXLOG) S.log.pop();
 
   S.latest = row;
-
   renderStats();
   renderLog();
   renderDiagnostics(row);
@@ -1032,7 +920,6 @@ function updateDashboardUI(row) {
 
 function renderDiagnostics(row) {
   const values = normalizeRow(row);
-
   const fields = [
     ['DHT22 · Suhu', values.temperature],
     ['DHT22 · Kelembapan', values.humidity],
@@ -1046,9 +933,7 @@ function renderDiagnostics(row) {
   $('sensorDiagnostics').innerHTML = fields.map(([name, value]) => `
     <div class="flex items-center justify-between border-b border-zinc-100 py-2">
       <span>${name}</span>
-      <span class="text-xs ${
-        value === null ? 'text-zinc-400' : 'text-zinc-900'
-      }">
+      <span class="text-xs ${value === null ? 'text-zinc-400' : 'text-zinc-900'}">
         ${value === null ? 'Belum tersedia' : 'Data diterima'}
       </span>
     </div>
@@ -1061,56 +946,30 @@ function renderDiagnostics(row) {
 
 async function fetchRealData() {
   try {
-    const response = await fetch(
-      '/api/telemetry?limit=20',
-      { cache: 'no-store' }
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        `API telemetry mengembalikan HTTP ${response.status}`
-      );
-    }
+    const response = await fetch('/api/telemetry?limit=20', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`API telemetry mengembalikan HTTP ${response.status}`);
 
     const result = await response.json();
-
-    const rows = Array.isArray(result)
-      ? result
-      : result.data;
-
-    if (!Array.isArray(rows) || !rows.length) {
-      throw new Error('Belum ada data telemetry di Supabase');
-    }
+    const rows = Array.isArray(result) ? result : result.data;
+    if (!Array.isArray(rows) || !rows.length) throw new Error('Belum ada data telemetry di Supabase');
 
     const newest = rows[0];
-
-    if (!newest || !newest.created_at) {
-      throw new Error('Data terbaru tidak memiliki timestamp');
-    }
+    if (!newest || !newest.created_at) throw new Error('Data terbaru tidak memiliki timestamp');
 
     const ordered = rows
-      .filter(row =>
-        row &&
-        row.created_at &&
-        Number.isFinite(new Date(row.created_at).getTime())
-      )
+      .filter(row => row && row.created_at && Number.isFinite(new Date(row.created_at).getTime()))
       .slice()
       .reverse();
 
     const newestId = newest.id ?? newest.created_at;
-
     if (newestId !== lastRecordId) {
       clearSeries();
-
       ordered.forEach(updateDashboardUI);
-
       lastRecordId = newestId;
       lastRecordTimestamp = newest.created_at;
     }
 
-    const ageMs =
-      Date.now() - new Date(lastRecordTimestamp).getTime();
-
+    const ageMs = Date.now() - new Date(lastRecordTimestamp).getTime();
     if (ageMs > 60000) {
       setOnline(false, 'Data terlambat · periksa perangkat');
     } else {
@@ -1118,22 +977,13 @@ async function fetchRealData() {
     }
 
     $('apiDebug').textContent =
-      `API berhasil · ${rows.length} baris diterima · ` +
-      `ID terbaru ${newest.id ?? '-'} · ` +
-      `pembaruan ${fmtTime(new Date())} WIB`;
+      `API berhasil · ${rows.length} baris diterima · ID terbaru ${newest.id ?? '-'} · pembaruan ${fmtTime(new Date())} WIB`;
 
   } catch (error) {
     setOnline(false, 'Offline - koneksi data bermasalah');
-
-    $('bannerTitle').textContent =
-      'Data perangkat belum tersedia';
-
-    $('bannerMsg').textContent =
-      error.message +
-      '. Periksa koneksi ESP32, Edge Function, dan API Vercel.';
-
-    $('apiDebug').textContent =
-      'API gagal: ' + error.message;
+    $('bannerTitle').textContent = 'Data perangkat belum tersedia';
+    $('bannerMsg').textContent = error.message + '. Periksa koneksi ESP32, Edge Function, dan API Vercel.';
+    $('apiDebug').textContent = 'API gagal: ' + error.message;
   }
 }
 
@@ -1143,9 +993,7 @@ async function fetchRealData() {
 
 function updateLogTableHeader() {
   const header = document.querySelector('#view-analytics thead tr');
-
   if (!header) return;
-
   header.innerHTML = `
     <th class="px-5 py-2.5 font-medium">Waktu (WIB)</th>
     <th class="px-3 py-2.5 font-medium">Suhu</th>
@@ -1161,13 +1009,8 @@ function updateLogTableHeader() {
 
 function renderLog() {
   const filter = $('logFilter').value;
-
-  const rows = S.log.filter(row =>
-    filter === 'Semua' || row.status === filter
-  );
-
-  const format = value =>
-    value === null ? '-' : value;
+  const rows = S.log.filter(row => filter === 'Semua' || row.status === filter);
+  const format = value => value === null ? '-' : value;
 
   $('logBody').innerHTML = rows.length
     ? rows.map(row => `
@@ -1182,31 +1025,18 @@ function renderLog() {
         <td class="px-3 py-2.5">${format(row.aqi)}</td>
         <td class="px-3 py-2.5">
           <span class="px-2 py-0.5 rounded-full text-xs font-medium ${
-            row.status === 'Waspada'
-              ? 'bg-amber-100 text-amber-900'
-              : 'border border-zinc-300 text-zinc-700'
-          }">
-            ${row.status}
-          </span>
+            row.status === 'Waspada' ? 'bg-amber-100 text-amber-900' : 'border border-zinc-300 text-zinc-700'
+          }">${row.status}</span>
         </td>
       </tr>
     `).join('')
-    : `
-      <tr>
-        <td colspan="9" class="px-5 py-8 text-center text-zinc-500">
-          Belum ada data untuk filter ini.
-        </td>
-      </tr>
-    `;
+    : `<tr><td colspan="9" class="px-5 py-8 text-center text-zinc-500">Belum ada data untuk filter ini.</td></tr>`;
 }
 
 $('logFilter').addEventListener('change', renderLog);
 
 $('btnReset').addEventListener('click', () => {
-  if (!confirm(
-    'Bersihkan tampilan log pada sesi ini? Data di Supabase tidak akan dihapus.'
-  )) return;
-
+  if (!confirm('Bersihkan tampilan log pada sesi ini? Data di Supabase tidak akan dihapus.')) return;
   S.log = [];
   renderLog();
 });
@@ -1216,76 +1046,207 @@ $('btnCsv').addEventListener('click', () => {
     alert('Belum ada data untuk diunduh.');
     return;
   }
-
-  const headers = [
-    'Waktu WIB',
-    'Suhu C',
-    'Kelembapan %',
-    'PM1 ugm3',
-    'PM2.5 ugm3',
-    'PM10 ugm3',
-    'Gas ADC',
-    'AQI',
-    'Status'
-  ];
-
+  const headers = ['Waktu WIB', 'Suhu C', 'Kelembapan %', 'PM1 ugm3', 'PM2.5 ugm3', 'PM10 ugm3', 'Gas ADC', 'AQI', 'Status'];
   const lines = [headers.join(',')];
-
   S.log.slice().reverse().forEach(row => {
-    const values = [
-      row.time,
-      row.temperature,
-      row.humidity,
-      row.pm1,
-      row.pm25,
-      row.pm10,
-      row.gas_raw,
-      row.aqi,
-      row.status
-    ];
-
-    lines.push(
-      values.map(value => {
-        if (value === null || value === undefined) return '';
-        return `"${String(value).replace(/"/g, '""')}"`;
-      }).join(',')
-    );
+    const values = [row.time, row.temperature, row.humidity, row.pm1, row.pm25, row.pm10, row.gas_raw, row.aqi, row.status];
+    lines.push(values.map(value => (value === null || value === undefined) ? '' : `"${String(value).replace(/"/g, '""')}"`).join(','));
   });
-
-  const blob = new Blob(
-    ['\uFEFF' + lines.join('\n')],
-    { type: 'text/csv;charset=utf-8;' }
-  );
-
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-
   link.href = url;
   link.download = 'airwatch-telemetry.csv';
-
   document.body.appendChild(link);
   link.click();
   link.remove();
-
   URL.revokeObjectURL(url);
 });
 
 /* =========================
-   9. AI AIRWATCH
+   9. OTA FIRMWARE UPDATE
+========================= */
+
+function renderOtaStatus() {
+  const devVer = S.ota.device_version || 'v1.0.0';
+  const tgtVer = S.ota.target_version || devVer;
+  const hasPending = Boolean(S.ota.firmware_url) && (devVer !== tgtVer || S.ota.force_update);
+
+  $('sidebarFwVersion').textContent = devVer;
+  $('dashFwBadge').textContent = `Firmware: ${devVer}`;
+  $('otaDeviceVersion').textContent = devVer;
+  $('otaTargetVersion').textContent = tgtVer;
+  $('otaFileInfo').textContent = `File: ${S.ota.file_name || '-'}`;
+
+  if (S.ota.updated_at) {
+    const d = new Date(S.ota.updated_at);
+    $('otaPublishedAt').textContent = Number.isFinite(d.getTime())
+      ? `Dirilis ${fmtTime(d)} WIB`
+      : 'Rilis tersedia di server';
+  } else {
+    $('otaPublishedAt').textContent = 'Belum ada rilis OTA';
+  }
+
+  const badge = $('otaStatusBadge');
+  if (hasPending) {
+    badge.textContent = 'Update Menunggu ESP32';
+    badge.className = 'text-xs rounded-full bg-amber-100 text-amber-900 px-2.5 py-0.5 font-medium';
+    $('otaSyncState').textContent = `Menunggu ESP32 mengunduh ${tgtVer}`;
+    $('btnOtaCancel').classList.remove('hidden');
+  } else {
+    badge.textContent = 'Up to date';
+    badge.className = 'text-xs rounded-full bg-emerald-100 text-emerald-900 px-2.5 py-0.5 font-medium';
+    $('otaSyncState').textContent = 'Perangkat menggunakan versi terbaru';
+    $('btnOtaCancel').classList.add('hidden');
+  }
+}
+
+async function loadOtaStatus() {
+  try {
+    const res = await fetch('/api/ota?device_id=ESP32-AIRWATCH', { cache: 'no-store' });
+    if (!res.ok) return;
+    const json = await res.json();
+    const data = json.data || json;
+    if (!data) return;
+
+    if (data.device_version) S.ota.device_version = data.device_version;
+    if (data.target_version) S.ota.target_version = data.target_version;
+    S.ota.firmware_url = data.firmware_url || null;
+    S.ota.file_name = data.file_name || null;
+    S.ota.force_update = Boolean(data.force_update);
+    S.ota.updated_at = data.updated_at || null;
+    renderOtaStatus();
+  } catch (err) {
+    console.warn('OTA status check skipped:', err.message);
+  }
+}
+
+$('otaFileInput').addEventListener('change', () => {
+  const file = $('otaFileInput').files[0];
+  if (!file) {
+    $('otaSelectedFileMeta').textContent = 'Arduino IDE: Sketch → Export Compiled Binary (.bin), maks. 4 MB.';
+    return;
+  }
+  const sizeKB = (file.size / 1024).toFixed(1);
+  $('otaSelectedFileMeta').textContent = `Terpilih: ${file.name} (${sizeKB} KB)`;
+});
+
+$('btnOtaRefresh').addEventListener('click', async () => {
+  $('otaMessage').textContent = 'Memeriksa status OTA dari server...';
+  await loadOtaStatus();
+  $('otaMessage').textContent = `Status OTA diperbarui (${fmtTime(new Date())} WIB).`;
+});
+
+$('otaUploadForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const file = $('otaFileInput').files[0];
+  let version = $('otaVersionInput').value.trim();
+  const notes = $('otaNotesInput').value.trim();
+  const force = $('otaForceUpdate').checked;
+
+  if (!file) {
+    $('otaMessage').textContent = 'Pilih file binary (.bin) terlebih dahulu.';
+    return;
+  }
+  if (!file.name.toLowerCase().endsWith('.bin')) {
+    $('otaMessage').textContent = 'Format tidak valid. Wajib menggunakan file ekstensi .bin.';
+    return;
+  }
+  if (file.size > 4 * 1024 * 1024) {
+    $('otaMessage').textContent = 'Ukuran file melebihi batas 4 MB partisi OTA ESP32.';
+    return;
+  }
+  if (!version.startsWith('v')) version = 'v' + version;
+
+  const formData = new FormData();
+  formData.append('device_id', 'ESP32-AIRWATCH');
+  formData.append('version', version);
+  formData.append('notes', notes);
+  formData.append('force_update', String(force));
+  formData.append('firmware', file);
+
+  const btn = $('btnOtaDeploy');
+  btn.disabled = true;
+  btn.textContent = 'Mengunggah...';
+  $('otaProgressWrap').classList.remove('hidden');
+  $('otaProgressBar').style.width = '0%';
+  $('otaProgressPct').textContent = '0%';
+  $('otaMessage').textContent = 'Mengunggah file binary ke Supabase Storage...';
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/ota', true);
+
+  xhr.upload.onprogress = event => {
+    if (!event.lengthComputable) return;
+    const pct = Math.round((event.loaded / event.total) * 100);
+    $('otaProgressBar').style.width = pct + '%';
+    $('otaProgressPct').textContent = pct + '%';
+  };
+
+  xhr.onload = () => {
+    btn.disabled = false;
+    btn.textContent = 'Unggah & Terbitkan OTA';
+
+    try {
+      const res = JSON.parse(xhr.responseText || '{}');
+      if (xhr.status >= 200 && xhr.status < 300 && res.success !== false) {
+        S.ota.target_version = version;
+        S.ota.file_name = file.name;
+        S.ota.firmware_url = res.data?.firmware_url || 'pending';
+        S.ota.force_update = force;
+        S.ota.updated_at = new Date().toISOString();
+        renderOtaStatus();
+        $('otaUploadForm').reset();
+        $('otaSelectedFileMeta').textContent = 'Arduino IDE: Sketch → Export Compiled Binary (.bin), maks. 4 MB.';
+        $('otaMessage').textContent = `Firmware ${version} berhasil diterbitkan. ESP32 akan mengunduh pada siklus polling berikutnya.`;
+      } else {
+        throw new Error(res.error || res.message || `HTTP ${xhr.status}`);
+      }
+    } catch (err) {
+      $('otaMessage').textContent = `Gagal menerbitkan OTA: ${err.message}`;
+    }
+  };
+
+  xhr.onerror = () => {
+    btn.disabled = false;
+    btn.textContent = 'Unggah & Terbitkan OTA';
+    $('otaMessage').textContent = 'Gagal terhubung ke endpoint /api/ota.';
+  };
+
+  xhr.send(formData);
+});
+
+$('btnOtaCancel').addEventListener('click', async () => {
+  if (!confirm('Batalkan antrean update OTA yang sedang menunggu ESP32?')) return;
+  try {
+    const res = await fetch('/api/ota?device_id=ESP32-AIRWATCH', { method: 'DELETE' });
+    const json = await res.json();
+    if (!res.ok || json.success === false) throw new Error(json.error || 'Gagal membatalkan OTA');
+
+    S.ota.firmware_url = null;
+    S.ota.force_update = false;
+    S.ota.target_version = S.ota.device_version;
+    renderOtaStatus();
+    $('otaMessage').textContent = 'Antrean OTA dibatalkan.';
+  } catch (err) {
+    $('otaMessage').textContent = `Gagal membatalkan: ${err.message}`;
+  }
+});
+
+/* =========================
+   10. AI AIRWATCH
 ========================= */
 
 async function callAIEndpoint(path, body = {}) {
   const response = await fetch(path, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     cache: 'no-store'
   });
 
   let result;
-
   try {
     result = await response.json();
   } catch {
@@ -1293,19 +1254,14 @@ async function callAIEndpoint(path, body = {}) {
   }
 
   if (!response.ok || result.success === false) {
-    throw new Error(
-      result.message ||
-      `Permintaan gagal (HTTP ${response.status}).`
-    );
+    throw new Error(result.message || `Permintaan gagal (HTTP ${response.status}).`);
   }
-
   return result;
 }
 
 function setAIButtonLoading(button, loading, normalText) {
   button.disabled = loading;
   button.textContent = loading ? 'Memproses...' : normalText;
-
   button.classList.toggle('opacity-60', loading);
   button.classList.toggle('cursor-not-allowed', loading);
 }
@@ -1315,211 +1271,100 @@ function showAIError(statusId, resultId, error) {
   $(resultId).textContent = '';
 }
 
-/* AI MONITORING */
-
 $('btnAiAnalyze').addEventListener('click', async () => {
   const button = $('btnAiAnalyze');
-
   setAIButtonLoading(button, true, 'Jalankan Monitoring');
-
-  $('aiAnalyzeStatus').textContent =
-    'Mengambil data dan meminta analisis AI...';
-
+  $('aiAnalyzeStatus').textContent = 'Mengambil data dan meminta analisis AI...';
   $('aiAnalyzeResult').textContent = '';
   $('btnDeleteAiAnalyze').classList.add('hidden');
 
   try {
-    const result = await callAIEndpoint(
-      '/api/ai/analyze',
-      {}
-    );
-
-    $('aiAnalyzeStatus').textContent =
-      `Berhasil · ${result.totalData ?? '-'} data sensor`;
-
-    $('aiAnalyzeResult').textContent =
-      result.analysis ||
-      result.message ||
-      'Analisis berhasil, tetapi teks tidak tersedia.';
+    const result = await callAIEndpoint('/api/ai/analyze', {});
+    $('aiAnalyzeStatus').textContent = `Berhasil · ${result.totalData ?? '-'} data sensor`;
+    $('aiAnalyzeResult').textContent = result.analysis || result.message || 'Analisis berhasil, tetapi teks tidak tersedia.';
     $('btnDeleteAiAnalyze').classList.remove('hidden');
-
   } catch (error) {
-    showAIError(
-      'aiAnalyzeStatus',
-      'aiAnalyzeResult',
-      error
-    );
+    showAIError('aiAnalyzeStatus', 'aiAnalyzeResult', error);
     $('btnDeleteAiAnalyze').classList.remove('hidden');
   } finally {
-    setAIButtonLoading(
-      button,
-      false,
-      'Jalankan Monitoring'
-    );
+    setAIButtonLoading(button, false, 'Jalankan Monitoring');
   }
 });
 
-/* AI ANOMALY */
-
 $('btnAiAnomaly').addEventListener('click', async () => {
   const button = $('btnAiAnomaly');
-
   setAIButtonLoading(button, true, 'Periksa Anomali');
-
-  $('aiAnomalyStatus').textContent =
-    'Memeriksa pola data sensor...';
-
+  $('aiAnomalyStatus').textContent = 'Memeriksa pola data sensor...';
   $('aiAnomalyResult').textContent = '';
   $('btnDeleteAiAnomaly').classList.add('hidden');
 
   try {
-    const result = await callAIEndpoint(
-      '/api/ai/anomaly',
-      {}
-    );
-
+    const result = await callAIEndpoint('/api/ai/anomaly', {});
     const status = result.status || 'STATUS TIDAK DIKETAHUI';
-
     const badge = $('aiAnomalyBadge');
-
     badge.textContent = status;
-
-    badge.className =
-      'text-xs rounded-full px-2 py-1 ' +
-      (
-        status === 'NORMAL'
-          ? 'bg-green-100 text-green-800'
-          : status === 'ANOMALY'
-            ? 'bg-red-100 text-red-800'
-            : 'bg-amber-100 text-amber-800'
-      );
-
-    $('aiAnomalyStatus').textContent =
-      `Pemeriksaan selesai · ${result.totalData ?? '-'} data sensor`;
-
-    $('aiAnomalyResult').textContent =
-      result.explanation ||
-      result.message ||
-      'Pemeriksaan selesai.';
-    $('btnDeleteAiAnomaly').classList.remove('hidden');
-
-  } catch (error) {
-    showAIError(
-      'aiAnomalyStatus',
-      'aiAnomalyResult',
-      error
+    badge.className = 'text-xs rounded-full px-2 py-1 ' + (
+      status === 'NORMAL' ? 'bg-green-100 text-green-800' :
+      status === 'ANOMALY' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
     );
+    $('aiAnomalyStatus').textContent = `Pemeriksaan selesai · ${result.totalData ?? '-'} data sensor`;
+    $('aiAnomalyResult').textContent = result.explanation || result.message || 'Pemeriksaan selesai.';
+    $('btnDeleteAiAnomaly').classList.remove('hidden');
+  } catch (error) {
+    showAIError('aiAnomalyStatus', 'aiAnomalyResult', error);
     $('btnDeleteAiAnomaly').classList.remove('hidden');
   } finally {
-    setAIButtonLoading(
-      button,
-      false,
-      'Periksa Anomali'
-    );
+    setAIButtonLoading(button, false, 'Periksa Anomali');
   }
 });
 
-/* AI PREDICTION */
-
 $('btnAiPredict').addEventListener('click', async () => {
   const button = $('btnAiPredict');
-
   setAIButtonLoading(button, true, 'Jalankan Prediksi');
-
-  $('aiPredictStatus').textContent =
-    'Memeriksa riwayat dan menghitung prediksi...';
-
+  $('aiPredictStatus').textContent = 'Memeriksa riwayat dan menghitung prediksi...';
   $('aiPredictResult').textContent = '';
   $('btnDeleteAiPredict').classList.add('hidden');
 
   try {
-    const result = await callAIEndpoint(
-      '/api/ai/predict',
-      {}
-    );
-
-    const status =
-      result.status ||
-      (result.sufficientHistory
-        ? 'PREDICTION_AVAILABLE'
-        : 'INSUFFICIENT_DATA');
-
-    $('aiPredictStatus').textContent =
-      `${status} · ${result.totalData ?? '-'} data · ` +
-      `riwayat ${result.historyDurationMinutes ?? 0} menit`;
+    const result = await callAIEndpoint('/api/ai/predict', {});
+    const status = result.status || (result.sufficientHistory ? 'PREDICTION_AVAILABLE' : 'INSUFFICIENT_DATA');
+    $('aiPredictStatus').textContent = `${status} · ${result.totalData ?? '-'} data · riwayat ${result.historyDurationMinutes ?? 0} menit`;
 
     const predictions = result.predictions;
-
     if (predictions) {
       const lines = ['Prediksi 30 menit ke depan'];
-
       Object.entries(SENSOR_CONFIG).forEach(([key, config]) => {
         const prediction = predictions[key];
-
-        if (
-          !prediction ||
-          prediction.predicted === null ||
-          prediction.predicted === undefined
-        ) {
+        if (!prediction || prediction.predicted === null || prediction.predicted === undefined) {
           lines.push(`${config.label}: Data belum mencukupi`);
           return;
         }
-
         const current = numeric(prediction.current);
         const predicted = numeric(prediction.predicted);
         const change = numeric(prediction.change);
-
         if (predicted === null) {
           lines.push(`${config.label}: Prediksi tidak tersedia`);
           return;
         }
-
-        const currentText =
-          current === null ? '--' : current.toFixed(config.digits);
-
-        const predictedText =
-          predicted.toFixed(config.digits);
-
-        const changeText =
-          change === null
-            ? ''
-            : ` (${change > 0 ? '+' : ''}${change.toFixed(config.digits)} ${config.unit})`;
-
-        lines.push(
-          `${config.label}: ${currentText} → ${predictedText} ${config.unit}${changeText}`
-        );
+        const currentText = current === null ? '--' : current.toFixed(config.digits);
+        const predictedText = predicted.toFixed(config.digits);
+        const changeText = change === null ? '' : ` (${change > 0 ? '+' : ''}${change.toFixed(config.digits)} ${config.unit})`;
+        lines.push(`${config.label}: ${currentText} → ${predictedText} ${config.unit}${changeText}`);
       });
-
       lines.push('');
       lines.push(result.explanation || '');
-
       $('aiPredictResult').textContent = lines.join('\n');
-
     } else {
-      $('aiPredictResult').textContent =
-        result.explanation ||
-        result.message ||
-        'Riwayat sensor belum mencukupi untuk membuat prediksi.';
+      $('aiPredictResult').textContent = result.explanation || result.message || 'Riwayat sensor belum mencukupi untuk membuat prediksi.';
     }
     $('btnDeleteAiPredict').classList.remove('hidden');
-
   } catch (error) {
-    showAIError(
-      'aiPredictStatus',
-      'aiPredictResult',
-      error
-    );
+    showAIError('aiPredictStatus', 'aiPredictResult', error);
     $('btnDeleteAiPredict').classList.remove('hidden');
   } finally {
-    setAIButtonLoading(
-      button,
-      false,
-      'Jalankan Prediksi'
-    );
+    setAIButtonLoading(button, false, 'Jalankan Prediksi');
   }
 });
-
-/* HAPUS HASIL AI: hanya membersihkan tampilan, tidak menghapus data Supabase */
 
 $('btnDeleteAiAnalyze').addEventListener('click', () => {
   if (!window.confirm('Hapus hasil AI Monitoring yang sedang ditampilkan?')) return;
@@ -1544,14 +1389,10 @@ $('btnDeleteAiPredict').addEventListener('click', () => {
   $('btnDeleteAiPredict').classList.add('hidden');
 });
 
-/* AI ASSISTANT */
-
 $('aiAssistantForm').addEventListener('submit', async event => {
   event.preventDefault();
-
   const button = $('btnAiAsk');
   const question = $('aiQuestion').value.trim();
-
   if (!question) return;
 
   setAIButtonLoading(button, true, 'Kirim Pertanyaan');
@@ -1561,10 +1402,8 @@ $('aiAssistantForm').addEventListener('submit', async event => {
 
   try {
     const result = await callAIEndpoint('/api/ai/assistant', { question });
-    $('aiAssistantStatus').textContent =
-      `Jawaban tersedia · ${result.model || 'AI Assistant'}`;
-    $('aiAssistantAnswer').textContent =
-      result.answer || 'AI tidak memberikan jawaban.';
+    $('aiAssistantStatus').textContent = `Jawaban tersedia · ${result.model || 'AI Assistant'}`;
+    $('aiAssistantAnswer').textContent = result.answer || 'AI tidak memberikan jawaban.';
     $('btnDeleteAIChat').classList.remove('hidden');
   } catch (error) {
     showAIError('aiAssistantStatus', 'aiAssistantAnswer', error);
@@ -1583,7 +1422,7 @@ $('btnDeleteAIChat').addEventListener('click', () => {
 });
 
 /* =========================
-   10. PENGATURAN BATAS
+   11. PENGATURAN BATAS
 ========================= */
 
 const LIMIT_FIELDS = {
@@ -1638,7 +1477,6 @@ async function loadLimits() {
   } catch (error) {
     $('configSyncStatus').textContent = 'Gagal tersinkron';
     $('limitMessage').textContent = `Gagal memuat konfigurasi: ${error.message}`;
-    console.error('Load config error:', error);
   }
 }
 
@@ -1706,7 +1544,6 @@ async function saveLimits() {
   } catch (error) {
     $('configSyncStatus').textContent = 'Gagal menyimpan';
     $('limitMessage').textContent = `Tidak dapat menyimpan: ${error.message}`;
-    console.error('Save config error:', error);
   } finally {
     button.disabled = false;
     button.textContent = 'Simpan Batas';
@@ -1717,45 +1554,41 @@ $('saveLimits').addEventListener('click', saveLimits);
 $('reloadLimits').addEventListener('click', loadLimits);
 
 /* =========================
-   11. NAVIGASI
+   12. NAVIGASI & INIT
 ========================= */
 
 const TITLES = {
   dashboard: 'Monitoring & Kontrol Kualitas Udara',
   analytics: 'Analitik & Statistik Data',
-  settings: 'Sumber Data Perangkat',
+  settings: 'Pengaturan, Kalibrasi & OTA',
   ai: 'AI AirWatch'
 };
 
 function showView(view) {
   ['dashboard', 'analytics', 'settings', 'ai'].forEach(name => {
-    $('view-' + name).classList.toggle(
-      'hidden',
-      name !== view
-    );
+    $('view-' + name).classList.toggle('hidden', name !== view);
   });
 
   document.querySelectorAll('.nav-btn').forEach(button => {
-    button.dataset.active =
-      button.dataset.view === view ? '1' : '0';
+    button.dataset.active = button.dataset.view === view ? '1' : '0';
   });
 
   $('pageTitle').textContent = TITLES[view];
-
   closeMenu();
 
   if (view === 'dashboard') {
     S.charts.temperature.resize();
     S.charts.particulate.resize();
   }
+  if (view === 'settings') {
+    loadOtaStatus();
+  }
 
   window.scrollTo({ top: 0 });
 }
 
 document.querySelectorAll('.nav-btn').forEach(button => {
-  button.addEventListener('click', () => {
-    showView(button.dataset.view);
-  });
+  button.addEventListener('click', () => { showView(button.dataset.view); });
 });
 
 function openMenu() {
@@ -1771,12 +1604,6 @@ function closeMenu() {
 $('menuBtn').addEventListener('click', openMenu);
 $('overlay').addEventListener('click', closeMenu);
 
-/* =========================
-   12. INISIALISASI DASHBOARD
-   Dashboard dibuka langsung tanpa login.
-   Pengaturan & Kalibrasi tetap tersedia.
-========================= */
-
 let dashboardStarted = false;
 
 function startDashboard() {
@@ -1791,13 +1618,12 @@ function startDashboard() {
   renderStats();
   renderLog();
   loadLimits();
+  loadOtaStatus();
   fetchRealData();
   setInterval(fetchRealData, 5000);
 }
 
-// Jalankan dashboard langsung saat halaman siap.
 startDashboard();
-
 </script>
 </body>
 </html>
