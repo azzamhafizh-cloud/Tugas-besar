@@ -28,9 +28,20 @@ export default async function handler(req, res) {
       }
     );
 
-    if (!response.ok) {
-      throw new Error("Failed to retrieve OTA release");
-    }
+   if (!response.ok) {
+  const errorBody = await response.text();
+
+  console.error("Supabase OTA Error:", {
+    status: response.status,
+    details: errorBody
+  });
+
+  return res.status(502).json({
+    success: false,
+    error: "Supabase request failed",
+    status: response.status
+  });
+}
 
     const releases = await response.json();
 
