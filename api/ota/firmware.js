@@ -10,7 +10,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    // 1. Validasi konfigurasi server
     const supabaseUrl = process.env.SUPABASE_URL;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     const deviceToken = process.env.DEVICE_API_TOKEN;
@@ -22,16 +21,19 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2. Autentikasi perangkat
-    const receivedToken = req.headers["tugas_besar"];
+    // 1. Autentikasi perangkat
+    const receivedToken = req.headers["x-device-token"];
+
+    const receivedBuffer =
+      typeof receivedToken === "string"
+        ? Buffer.from(receivedToken)
+        : Buffer.alloc(0);
+
+    const expectedBuffer = Buffer.from(deviceToken);
 
     if (
-      typeof receivedToken !== "string" ||
-      receivedToken.length !== deviceToken.length ||
-      !timingSafeEqual(
-        Buffer.from(receivedToken),
-        Buffer.from(deviceToken)
-      )
+      receivedBuffer.length !== expectedBuffer.length ||
+      !timingSafeEqual(receivedBuffer, expectedBuffer)
     ) {
       return res.status(401).json({
         success: false,
@@ -39,7 +41,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // 3. Ambil firmware aktif dari database
+    // 2. Ambil firmware aktif
     const releaseResponse = await fetch(
       `${supabaseUrl}/rest/v1/ota_releases?is_active=eq.true&select=version,firmware_path,sha256,file_size&limit=1`,
       {
@@ -74,10 +76,11 @@ export default async function handler(req, res) {
 
     const release = releases[0];
 
-    // 4. Validasi metadata
+    // 3. Validasi metadata
     if (
+      !release.version ||
       !release.firmware_path ||
-      !/^[a-f0-9]{64}$/i.test(release.sha256) ||
+      !/^[a-f0-9]{64}$/i.test(release.sha256 || "") ||
       !Number.isSafeInteger(Number(release.file_size)) ||
       Number(release.file_size) <= 0 ||
       Number(release.file_size) > 10 * 1024 * 1024
@@ -88,7 +91,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // 5. Ambil file dari private Supabase Storage
+    // 4. Ambil firmware dari private Supabase Storage
     const encodedPath = release.firmware_path
       .split("/")
       .map(encodeURIComponent)
@@ -117,7 +120,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // 6. Periksa ukuran file
+    // 5. Periksa ukuran firmware
     const firmwareBuffer = Buffer.from(
       await firmwareResponse.arrayBuffer()
     );
@@ -129,19 +132,22 @@ export default async function handler(req, res) {
       });
     }
 
-    // 7. Verifikasi SHA-256
+    // 6. Verifikasi SHA-256
     const actualHash = createHash("sha256")
       .update(firmwareBuffer)
       .digest("hex");
 
-    if (actualHash.toLowerCase() !== release.sha256.toLowerCase()) {
+    if (
+      actualHash.toLowerCase() !==
+      release.sha256.toLowerCase()
+    ) {
       return res.status(422).json({
         success: false,
         error: "Firmware integrity check failed"
       });
     }
 
-    // 8. Kirim firmware ke perangkat
+    // 7. Kirim firmware ke ESP32
     res.setHeader(
       "Content-Type",
       "application/octet-stream"
@@ -157,20 +163,9 @@ export default async function handler(req, res) {
       'attachment; filename="airwatch-firmware.bin"'
     );
 
-    res.setHeader(
-      "X-Firmware-Version",
-      release.version
-    );
-
-    res.setHeader(
-      "X-Firmware-SHA256",
-      actualHash
-    );
-
-    res.setHeader(
-      "Cache-Control",
-      "no-store"
-    );
+    res.setHeader("X-Firmware-Version", release.version);
+    res.setHeader("X-Firmware-SHA256", actualHash);
+    res.setHeader("Cache-Control", "no-store");
 
     return res.status(200).send(firmwareBuffer);
 
