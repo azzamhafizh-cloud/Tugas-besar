@@ -18,10 +18,10 @@
   .sw[data-on="1"] span{transform:translateX(20px)}
   .sw:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #18181b;outline-offset:2px}
   .nav-btn[data-active="1"]{background:#27272a;color:#fff}
-  .bar{transition:width .5s ease}
+  .bar{transition:width .75s cubic-bezier(.22,1,.36,1)}
   .chart-box{position:relative;height:260px}
-  @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
-  .pulse{animation:pulseDot 1.4s infinite}
+  @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.25)}}
+  .pulse{animation:pulseDot 1.6s ease-in-out infinite}
   @media (prefers-reduced-motion:reduce){.pulse{animation:none}.bar,.sw,.sw span{transition:none}}
 </style>
 
@@ -57,41 +57,71 @@
   .aw-orbit-ring{position:absolute;inset:20px;border:1px solid rgba(255,255,255,.3);border-radius:50%;transform:rotate(-28deg) scaleY(.55)}.ring-b{inset:0;transform:rotate(55deg) scaleY(.55);border-color:rgba(255,255,255,.2)}.aw-orbit-core{position:absolute;inset:85px;border-radius:50%;background:rgba(244,250,244,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 15px 60px rgba(0,0,0,.12)}.aw-orbit-core span{font-size:42px;font-weight:800;letter-spacing:-.08em}.aw-orbit-core small{font-size:9px;letter-spacing:.22em;color:#d9eee5}.aw-orbit-dot{position:absolute;width:13px;height:13px;border-radius:50%;background:#d6f0d8;box-shadow:0 0 18px rgba(214,240,216,.8)}.dot-a{top:37px;left:72px}.dot-b{right:28px;top:122px}.dot-c{bottom:34px;left:104px}
   .aw-feature{display:flex;align-items:center;gap:11px;padding:9px 13px;min-width:0}.aw-feature+.aw-feature{border-left:1px solid #eee9df}@media(max-width:767px){.aw-feature:nth-child(3){border-left:0}.aw-feature:nth-child(n+3){border-top:1px solid #eee9df}}.aw-feature-icon{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0;border-radius:50%;background:#183f3d;color:white;font-size:19px}.aw-feature b{display:block;font-size:12px;color:#243e3b}.aw-feature small{display:block;margin-top:3px;font-size:10px;color:#89918a;white-space:nowrap}
   #banner,.bg-white.border,#view-ai .bg-zinc-950{border-radius:20px!important;box-shadow:0 8px 28px rgba(32,55,48,.055)!important}
-  #view-dashboard .grid>div.bg-white,#view-dashboard .grid>div.bg-zinc-950,#view-analytics .grid>div,#view-ai .grid>div,#view-settings .bg-white{border-radius:19px!important;border-color:var(--aw-line)!important;box-shadow:0 8px 25px rgba(32,55,48,.045)!important}
-  #view-dashboard .grid>div.bg-zinc-950{background:linear-gradient(145deg,#173e3b,#235f58)!important;border-color:#235f58!important}
+  #view-dashboard .grid>div.bg-white,#view-analytics .grid>div,#view-ai .grid>div,#view-settings .bg-white{border-radius:19px!important;border-color:var(--aw-line)!important;box-shadow:0 8px 25px rgba(32,55,48,.045)!important}
   #view-dashboard h2,#view-analytics h2,#view-settings h2,#view-ai h3{letter-spacing:-.02em}
-  button{transition:background-color .18s,border-color .18s,transform .18s}
-  #view-analytics button.bg-zinc-950,#view-settings button.bg-zinc-950,#view-ai button.bg-zinc-950{background:#176b63!important;border-radius:999px!important}#view-analytics button.bg-zinc-950:hover,#view-settings button.bg-zinc-950:hover,#view-ai button.bg-zinc-950:hover{background:#104c49!important}
-  input,select,textarea{border-radius:11px!important;border-color:#d9ded5!important}
+  button{transition:background-color .2s ease,border-color .2s ease,transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}
+  #view-analytics button.bg-zinc-950,#view-settings button.bg-zinc-950,#view-ai button.bg-zinc-950{background:#176b63!important;border-radius:999px!important}#view-analytics button.bg-zinc-950:hover,#view-settings button.bg-zinc-950:hover,#view-ai button.bg-zinc-950:hover{background:#104c49!important;box-shadow:0 8px 20px rgba(23,107,99,.22)}
+  input,select,textarea{border-radius:11px!important;border-color:#d9ded5!important;transition:border-color .2s ease,box-shadow .2s ease}
+  input:focus,select:focus,textarea:focus{border-color:#176b63!important;box-shadow:0 0 0 3px rgba(23,107,99,.12)}
   footer{max-width:1500px;margin:auto;color:#9aa39b!important}
   @media(max-width:700px){#sidebar{align-items:stretch;flex-direction:column!important}#sidebar>div:first-child{padding:10px 18px 2px!important}#sidebar nav{padding:4px 12px 10px!important}#sidebar nav button{font-size:12px;padding:8px 11px!important}header>div{padding:12px 16px!important}main{padding:16px!important}.aw-feature{padding:8px 5px}.aw-feature small{white-space:normal}}
 </style>
 
-<style id="airwatch-soft-motion">
-  @keyframes awFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-  @keyframes awFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-12px,0)}}
-  @keyframes awDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-14px,10px) scale(1.06)}}
+<style id="airwatch-rich-motion">
+  @keyframes awFadeUp{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes awViewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes awFloat{0%,100%{transform:translate3d(0,-50%,0)}50%{transform:translate3d(0,calc(-50% - 14px),0)}}
+  @keyframes awDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-18px,12px) scale(1.09)}}
   @keyframes awOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
   @keyframes awShimmer{0%{background-position:0% 50%}100%{background-position:100% 50%}}
-  .aw-hero{background-size:160% 160%;animation:awShimmer 18s ease-in-out infinite alternate,awFadeUp .75s ease both}
-  .aw-hero-glow.aw-glow-one{animation:awDrift 9s ease-in-out infinite}
-  .aw-hero-glow.aw-glow-two{animation:awDrift 11s ease-in-out infinite reverse}
-  .aw-hero-orbit{animation:awFloat 6s ease-in-out infinite}
-  .aw-orbit-ring.ring-a{animation:awOrbit 32s linear infinite}
-  .aw-orbit-ring.ring-b{animation:awOrbit 42s linear infinite reverse}
-  .aw-orbit-dot{animation:pulseDot 2.4s ease-in-out infinite}
-  .aw-feature-strip{animation:awFadeUp .8s .12s ease both}
-  .aw-feature{transition:transform .25s ease,background-color .25s ease;border-radius:14px}
-  .aw-feature:hover{transform:translateY(-3px);background:#f4f7ef}
-  .aw-feature-icon{transition:transform .3s ease,background-color .3s ease}
-  .aw-feature:hover .aw-feature-icon{transform:rotate(-8deg) scale(1.08);background:#24796e}
-  #view-dashboard .grid>div,#view-analytics .grid>div,#view-ai .grid>div,#view-settings .bg-white{transition:transform .25s ease,box-shadow .25s ease}
-  @media(hover:hover){#view-dashboard .grid>div:hover,#view-analytics .grid>div:hover,#view-ai .grid>div:hover,#view-settings .bg-white:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(32,55,48,.09)!important}}
-  .aw-hero-cta,.aw-hero-secondary{transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease}
-  .aw-hero-cta:hover,.aw-hero-secondary:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.13)}
-  #sidebar nav button{transition:color .2s ease,background-color .2s ease,transform .2s ease}
-  #sidebar nav button:hover{transform:translateY(-1px)}
-  button:active{transform:scale(.98)}
+  @keyframes awBarGlow{0%{background-position:-120% 0}100%{background-position:220% 0}}
+  @keyframes awPop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes awBreath{0%,100%{box-shadow:0 0 0 0 rgba(23,107,99,.25)}50%{box-shadow:0 0 0 6px rgba(23,107,99,0)}}
+
+  .aw-view-enter{animation:awViewIn .42s cubic-bezier(.22,1,.36,1) both}
+  .aw-hero{background-size:180% 180%;animation:awShimmer 16s ease-in-out infinite alternate,awFadeUp .7s cubic-bezier(.22,1,.36,1) both}
+  .aw-hero-glow.aw-glow-one{animation:awDrift 8.5s ease-in-out infinite}
+  .aw-hero-glow.aw-glow-two{animation:awDrift 10.5s ease-in-out infinite reverse}
+  .aw-hero-orbit{animation:awFloat 5.5s ease-in-out infinite}
+  .aw-orbit-ring.ring-a{animation:awOrbit 28s linear infinite}
+  .aw-orbit-ring.ring-b{animation:awOrbit 38s linear infinite reverse}
+  .aw-orbit-dot{animation:pulseDot 2.2s ease-in-out infinite}
+  .aw-orbit-dot.dot-b{animation-delay:.7s}
+  .aw-orbit-dot.dot-c{animation-delay:1.4s}
+
+  .aw-feature-strip{animation:awFadeUp .7s .1s cubic-bezier(.22,1,.36,1) both}
+  .aw-feature{transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .25s ease;border-radius:14px}
+  .aw-feature:hover{transform:translateY(-4px);background:#f4f7ef}
+  .aw-feature-icon{transition:transform .35s cubic-bezier(.22,1,.36,1),background-color .25s ease,box-shadow .25s ease}
+  .aw-feature:hover .aw-feature-icon{transform:rotate(-10deg) scale(1.1);background:#24796e;box-shadow:0 8px 18px rgba(36,121,110,.28)}
+
+  .aw-metric-card{animation:awFadeUp .6s cubic-bezier(.22,1,.36,1) both;position:relative;overflow:hidden}
+  .aw-metric-card:nth-child(1){animation-delay:.06s}
+  .aw-metric-card:nth-child(2){animation-delay:.12s}
+  .aw-metric-card:nth-child(3){animation-delay:.18s}
+  .aw-metric-card:nth-child(4){animation-delay:.24s}
+  .aw-metric-card:nth-child(5){animation-delay:.30s}
+  .aw-metric-card:nth-child(6){animation-delay:.36s}
+  .aw-metric-card::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(23,107,99,.05) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
+  .aw-metric-card:hover::after{transform:translateX(120%)}
+
+  .aw-value-pop{animation:awPop .45s cubic-bezier(.22,1,.36,1)}
+  .aw-status-pill{animation:awBreath 2.8s ease-in-out infinite}
+
+  .bar{background-image:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.35) 50%,rgba(255,255,255,0) 100%);background-size:180px 100%;animation:awBarGlow 2.8s linear infinite}
+
+  #view-dashboard .grid>div,#view-analytics .grid>div,#view-ai .grid>div,#view-settings .bg-white{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease}
+  @media(hover:hover){#view-dashboard .grid>div:hover,#view-analytics .grid>div:hover,#view-ai .grid>div:hover,#view-settings .bg-white:hover{transform:translateY(-5px);box-shadow:0 16px 36px rgba(32,55,48,.10)!important}}
+
+  .aw-hero-cta,.aw-hero-secondary{transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,background-color .22s ease}
+  .aw-hero-cta:hover,.aw-hero-secondary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 24px rgba(0,0,0,.16)}
+  #sidebar nav button{transition:color .2s ease,background-color .2s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+  #sidebar nav button:hover{transform:translateY(-2px)}
+  button:active{transform:scale(.96)}
+
+  #banner{transition:background-color .35s ease,border-color .35s ease,color .35s ease,transform .3s ease}
+  #logBody tr{transition:background-color .2s ease}
+
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -146,7 +176,7 @@
         <h1 id="pageTitle" class="text-base sm:text-lg font-semibold truncate">Monitoring &amp; Kontrol Kualitas Udara</h1>
         <p class="text-xs text-zinc-500 truncate">Sistem IoT berbasis ESP32 · Multi-sensor</p>
       </div>
-      <div class="flex items-center gap-2 text-xs sm:text-sm border border-zinc-200 rounded-full px-3 py-1.5 bg-zinc-50">
+      <div class="aw-status-pill flex items-center gap-2 text-xs sm:text-sm border border-zinc-200 rounded-full px-3 py-1.5 bg-zinc-50">
         <span id="statusDot" class="w-2 h-2 rounded-full bg-zinc-900 pulse"></span>
         <span id="statusText" class="font-medium">Online - ESP32 Node 01</span>
       </div>
@@ -160,7 +190,7 @@
   <main class="p-4 sm:p-6 space-y-6">
 
   <!-- ============ VIEW 1: DASHBOARD ============ -->
-  <section id="view-dashboard" class="space-y-6">
+  <section id="view-dashboard" class="space-y-6 aw-view-enter">
     <div class="aw-hero relative overflow-hidden rounded-[28px] text-white">
       <div class="aw-hero-glow aw-glow-one"></div><div class="aw-hero-glow aw-glow-two"></div>
       <div class="relative z-10 max-w-3xl px-6 py-12 sm:px-10 sm:py-16">
@@ -195,50 +225,43 @@
       </div>
     </div>
 
-    <!-- Metric cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-      <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
+    <!-- Metric cards (tanpa AQI) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div class="aw-metric-card bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <div class="flex justify-between text-sm text-zinc-500"><span>Suhu · DHT22</span><span>°C</span></div>
         <p class="mt-3 text-4xl font-semibold num"><span id="vTemp">--</span><span class="text-xl text-zinc-400"> °C</span></p>
         <p id="dTemp" class="text-xs mt-1 text-zinc-500">Belum tersedia</p>
         <div class="h-2 bg-zinc-100 rounded-full mt-4 overflow-hidden"><div id="bTemp" class="bar h-full bg-zinc-900 rounded-full" style="width:0"></div></div>
         <p class="text-xs text-zinc-400 mt-1 flex justify-between"><span>0°C</span><span id="tempLimitLabel">50°C</span></p>
       </div>
-      <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
+      <div class="aw-metric-card bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <div class="flex justify-between text-sm text-zinc-500"><span>Kelembapan · DHT22</span><span>%</span></div>
         <p class="mt-3 text-4xl font-semibold num"><span id="vHum">--</span><span class="text-xl text-zinc-400"> %</span></p>
         <p id="dHum" class="text-xs mt-1 text-zinc-500">Belum tersedia</p>
         <div class="h-2 bg-zinc-100 rounded-full mt-4 overflow-hidden"><div id="bHum" class="bar h-full bg-zinc-600 rounded-full" style="width:0"></div></div>
         <p class="text-xs text-zinc-400 mt-1 flex justify-between"><span>0%</span><span>100%</span></p>
       </div>
-      <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
+      <div class="aw-metric-card bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <div class="flex justify-between text-sm text-zinc-500"><span>Partikulat · PM1.0</span><span>µg/m³</span></div>
         <p class="mt-3 text-4xl font-semibold num"><span id="vPM1">--</span></p>
         <p id="dPM1" class="text-xs mt-1 text-zinc-500">Belum tersedia · PMS5003</p>
       </div>
-      <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
+      <div class="aw-metric-card bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <div class="flex justify-between text-sm text-zinc-500"><span>Partikulat · PM2.5</span><span>µg/m³</span></div>
         <p class="mt-3 text-4xl font-semibold num"><span id="vPM25">--</span></p>
         <p id="dPM25" class="text-xs mt-1 text-zinc-500">Belum tersedia · PMS5003</p>
       </div>
-      <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
+      <div class="aw-metric-card bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <div class="flex justify-between text-sm text-zinc-500"><span>Partikulat · PM10</span><span>µg/m³</span></div>
         <p class="mt-3 text-4xl font-semibold num"><span id="vPM10">--</span></p>
         <p id="dPM10" class="text-xs mt-1 text-zinc-500">Belum tersedia · PMS5003</p>
       </div>
-      <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
+      <div class="aw-metric-card bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
         <div class="flex justify-between text-sm text-zinc-500"><span>Gas · MQ135</span><span>ADC</span></div>
         <p class="mt-3 text-4xl font-semibold num"><span id="vGas">--</span></p>
         <p id="dGas" class="text-xs mt-1 text-zinc-500">Belum tersedia</p>
         <div class="h-2 bg-zinc-100 rounded-full mt-4 overflow-hidden"><div id="bGas" class="bar h-full bg-zinc-900 rounded-full" style="width:0"></div></div>
         <p class="text-xs text-zinc-400 mt-1 flex justify-between"><span>0</span><span>4095 ADC</span></p>
-      </div>
-      <div class="bg-zinc-950 text-white border border-zinc-800 rounded-lg shadow-sm p-5">
-        <div class="flex justify-between text-sm text-zinc-400"><span>Indeks Kualitas Udara</span><span>AQI</span></div>
-        <p class="mt-3 text-4xl font-semibold num"><span id="vAqi">--</span><span class="text-xl text-zinc-500"> /500</span></p>
-        <p id="dAqi" class="text-xs mt-1 text-zinc-400">Belum tersedia</p>
-        <div class="h-2 bg-zinc-800 rounded-full mt-4 overflow-hidden"><div id="bAqi" class="bar h-full bg-white rounded-full" style="width:0"></div></div>
-        <p id="aqiCat" class="text-xs text-zinc-300 mt-1">Kategori: belum tersedia</p>
       </div>
     </div>
 
@@ -312,7 +335,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-zinc-50 text-zinc-500 text-left">
-            <tr><th class="px-5 py-2.5 font-medium">Waktu (WIB)</th><th class="px-3 py-2.5 font-medium">Suhu</th><th class="px-3 py-2.5 font-medium">Kelembapan</th><th class="px-3 py-2.5 font-medium">Gas ADC</th><th class="px-3 py-2.5 font-medium">AQI</th><th class="px-3 py-2.5 font-medium">Status</th></tr>
+            <tr><th class="px-5 py-2.5 font-medium">Waktu (WIB)</th><th class="px-3 py-2.5 font-medium">Suhu</th><th class="px-3 py-2.5 font-medium">Kelembapan</th><th class="px-3 py-2.5 font-medium">Gas ADC</th><th class="px-3 py-2.5 font-medium">Status</th></tr>
           </thead>
           <tbody id="logBody" class="divide-y divide-zinc-100 num"></tbody>
         </table>
@@ -704,7 +727,14 @@ function setOnline(online, message) {
 }
 
 function setMetric(id, value, digits = 1) {
-  $(id).textContent = value === null ? '--' : Number(value).toFixed(digits);
+  const el = $(id);
+  const next = value === null ? '--' : Number(value).toFixed(digits);
+  if (el.textContent !== next) {
+    el.textContent = next;
+    el.classList.remove('aw-value-pop');
+    void el.offsetWidth;
+    el.classList.add('aw-value-pop');
+  }
 }
 
 function normalizeRow(row) {
@@ -712,15 +742,12 @@ function normalizeRow(row) {
   for (const key of Object.keys(SENSOR_CONFIG)) {
     result[key] = numeric(row[key]);
   }
-  result.aqi = numeric(row.aqi);
 
   const optionalKeys = ['pm1', 'pm25', 'pm10', 'gas_raw'];
   const allOptionalZero = optionalKeys.every(key => result[key] === 0);
-  const aqiZero = result.aqi === 0;
 
-  if (allOptionalZero && aqiZero) {
+  if (allOptionalZero) {
     optionalKeys.forEach(key => { result[key] = null; });
-    result.aqi = null;
   }
   return result;
 }
@@ -785,6 +812,7 @@ function initCharts() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: { duration: 650, easing: 'easeOutQuart' },
       interaction: { mode: 'index', intersect: false },
       plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
       scales: {
@@ -808,6 +836,7 @@ function initCharts() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: { duration: 650, easing: 'easeOutQuart' },
       interaction: { mode: 'index', intersect: false },
       plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
       scales: {
@@ -905,7 +934,6 @@ function updateDashboardUI(row) {
   const pm25 = values.pm25;
   const pm10 = values.pm10;
   const gas = values.gas_raw;
-  const aqi = values.aqi;
 
   const date = new Date(row.created_at);
   const label = fmtTime(date);
@@ -916,7 +944,6 @@ function updateDashboardUI(row) {
   setMetric('vPM25', pm25);
   setMetric('vPM10', pm10);
   setMetric('vGas', gas, 0);
-  setMetric('vAqi', aqi, 0);
 
   $('dTemp').textContent = t === null ? 'Sensor DHT22 belum tersedia' : 'Data asli DHT22';
   $('dHum').textContent = h === null ? 'Sensor DHT22 belum tersedia' : 'Data asli DHT22';
@@ -924,17 +951,11 @@ function updateDashboardUI(row) {
   $('dPM25').textContent = pm25 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
   $('dPM10').textContent = pm10 === null ? 'Belum tersedia · PMS5003' : 'Data asli PMS5003';
   $('dGas').textContent = gas === null ? 'Belum tersedia · MQ135' : 'Nilai ADC mentah, bukan PPM';
-  $('dAqi').textContent = aqi === null ? 'Belum tersedia dari perangkat' : 'Nilai AQI dari perangkat';
 
   $('bTemp').style.width = t === null || S.limits.max_temperature === null || S.limits.max_temperature <= 0 ? '0%' : clamp(t / S.limits.max_temperature * 100, 0, 100) + '%';
   $('bHum').style.width = h === null ? '0%' : clamp(h, 0, 100) + '%';
   $('bGas').style.width = gas === null ? '0%' : clamp(gas / 4095 * 100, 0, 100) + '%';
-  $('bAqi').style.width = aqi === null ? '0%' : clamp(aqi / 500 * 100, 0, 100) + '%';
   $('tempLimitLabel').textContent = `${S.limits.max_temperature ?? 'Nonaktif'}°C`;
-
-  $('aqiCat').textContent = aqi === null
-    ? 'Kategori: belum tersedia'
-    : `Kategori: ${aqi <= 50 ? 'Baik' : aqi <= 100 ? 'Sedang' : aqi <= 150 ? 'Tidak sehat bagi kelompok sensitif' : aqi <= 200 ? 'Tidak sehat' : aqi <= 300 ? 'Sangat tidak sehat' : 'Berbahaya'}`;
 
   const status = statusFor(values);
   const neutral = status === 'Belum tersedia';
@@ -988,8 +1009,7 @@ function renderDiagnostics(row) {
     ['PMS5003 · PM1.0', values.pm1],
     ['PMS5003 · PM2.5', values.pm25],
     ['PMS5003 · PM10', values.pm10],
-    ['MQ135 · ADC', values.gas_raw],
-    ['AQI', values.aqi]
+    ['MQ135 · ADC', values.gas_raw]
   ];
 
   $('sensorDiagnostics').innerHTML = fields.map(([name, value]) => `
@@ -1064,7 +1084,6 @@ function updateLogTableHeader() {
     <th class="px-3 py-2.5 font-medium">PM2.5</th>
     <th class="px-3 py-2.5 font-medium">PM10</th>
     <th class="px-3 py-2.5 font-medium">Gas ADC</th>
-    <th class="px-3 py-2.5 font-medium">AQI</th>
     <th class="px-3 py-2.5 font-medium">Status</th>
   `;
 }
@@ -1084,7 +1103,6 @@ function renderLog() {
         <td class="px-3 py-2.5">${format(row.pm25)}</td>
         <td class="px-3 py-2.5">${format(row.pm10)}</td>
         <td class="px-3 py-2.5">${format(row.gas_raw)}</td>
-        <td class="px-3 py-2.5">${format(row.aqi)}</td>
         <td class="px-3 py-2.5">
           <span class="px-2 py-0.5 rounded-full text-xs font-medium ${
             row.status === 'Waspada' ? 'bg-amber-100 text-amber-900' : 'border border-zinc-300 text-zinc-700'
@@ -1092,7 +1110,7 @@ function renderLog() {
         </td>
       </tr>
     `).join('')
-    : `<tr><td colspan="9" class="px-5 py-8 text-center text-zinc-500">Belum ada data untuk filter ini.</td></tr>`;
+    : `<tr><td colspan="8" class="px-5 py-8 text-center text-zinc-500">Belum ada data untuk filter ini.</td></tr>`;
 }
 
 $('logFilter').addEventListener('change', renderLog);
@@ -1108,10 +1126,10 @@ $('btnCsv').addEventListener('click', () => {
     alert('Belum ada data untuk diunduh.');
     return;
   }
-  const headers = ['Waktu WIB', 'Suhu C', 'Kelembapan %', 'PM1 ugm3', 'PM2.5 ugm3', 'PM10 ugm3', 'Gas ADC', 'AQI', 'Status'];
+  const headers = ['Waktu WIB', 'Suhu C', 'Kelembapan %', 'PM1 ugm3', 'PM2.5 ugm3', 'PM10 ugm3', 'Gas ADC', 'Status'];
   const lines = [headers.join(',')];
   S.log.slice().reverse().forEach(row => {
-    const values = [row.time, row.temperature, row.humidity, row.pm1, row.pm25, row.pm10, row.gas_raw, row.aqi, row.status];
+    const values = [row.time, row.temperature, row.humidity, row.pm1, row.pm25, row.pm10, row.gas_raw, row.status];
     lines.push(values.map(value => (value === null || value === undefined) ? '' : `"${String(value).replace(/"/g, '""')}"`).join(','));
   });
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -1675,7 +1693,14 @@ const TITLES = {
 
 function showView(view) {
   ['dashboard', 'analytics', 'settings', 'ai'].forEach(name => {
-    $('view-' + name).classList.toggle('hidden', name !== view);
+    const section = $('view-' + name);
+    const active = name === view;
+    section.classList.toggle('hidden', !active);
+    if (active) {
+      section.classList.remove('aw-view-enter');
+      void section.offsetWidth;
+      section.classList.add('aw-view-enter');
+    }
   });
 
   document.querySelectorAll('.nav-btn').forEach(button => {
@@ -1694,7 +1719,7 @@ function showView(view) {
     fetchLatestDiagnostic();
   }
 
-  window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 document.querySelectorAll('.nav-btn').forEach(button => {
