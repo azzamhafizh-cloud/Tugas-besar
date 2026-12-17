@@ -1052,11 +1052,19 @@ function renderDiagnostics(row) {
   if (!sourceRow || stale) {
     if (badgeEl) {
       badgeEl.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 aw-nodata-pulse';
-      badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 pulse"></span>${!sourceRow ? 'no data' : 'no data · perangkat offline/terlambat'}`;
+      badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 pulse"></span>${!sourceRow ? 'no data' : 'no data · perangkat mati/terlambat'}`;
     }
-  } else if (badgeEl) {
-    badgeEl.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
-    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 pulse"></span>Data diterima · live`;
+  } else {
+    const valuesCheck = normalizeRow(sourceRow);
+    const hasMissingSensor = Object.values(valuesCheck).some(v => v === null);
+    if (badgeEl) {
+      badgeEl.className = `inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${
+        hasMissingSensor ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+      }`;
+      badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${
+        hasMissingSensor ? 'bg-amber-500 pulse' : 'bg-emerald-600 pulse'
+      }"></span>${hasMissingSensor ? 'Perangkat aktif · cek sensor' : 'Data diterima · live'}`;
+    }
   }
 
   if (!sourceRow) {
@@ -1081,7 +1089,10 @@ function renderDiagnostics(row) {
     ['MQ135 · ADC', values.gas_raw]
   ];
 
-  const states = fields.map(([, val]) => (val !== null && !stale ? 'ok' : 'nodata'));
+  const states = fields.map(([, val]) => {
+    if (stale) return 'offline';
+    return val !== null ? 'ok' : 'check';
+  });
   const snapshotKey = `${lastRecordId ?? 'none'}|${stale ? 'stale' : 'live'}|${states.join(',')}`;
 
   // Hindari mereset animasi masuk baris tiap detik jika status belum berubah
@@ -1091,18 +1102,27 @@ function renderDiagnostics(row) {
   lastDiagSnapshotKey = snapshotKey;
 
   $('sensorDiagnostics').innerHTML = fields.map(([name, value], idx) => {
-    const diterima = value !== null && !stale;
     const delayMs = idx * 55;
+    let badgeClass = 'bg-emerald-100 text-emerald-800';
+    let dotClass = 'bg-emerald-600';
+    let label = 'Data diterima';
+
+    if (stale) {
+      badgeClass = 'bg-rose-100 text-rose-700 aw-nodata-pulse';
+      dotClass = 'bg-rose-500 pulse';
+      label = 'no data';
+    } else if (value === null) {
+      badgeClass = 'bg-amber-100 text-amber-800';
+      dotClass = 'bg-amber-500 pulse';
+      label = 'no data · periksa sensor';
+    }
+
     return `
       <div style="animation-delay:${delayMs}ms" class="aw-diag-row flex items-center justify-between border-b border-zinc-100 py-2.5 px-2 rounded-lg">
         <span class="font-medium text-zinc-700">${name}</span>
-        <span class="aw-diag-badge inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full ${
-          diterima
-            ? 'bg-emerald-100 text-emerald-800'
-            : 'bg-rose-100 text-rose-700 aw-nodata-pulse'
-        }">
-          <span class="w-1.5 h-1.5 rounded-full ${diterima ? 'bg-emerald-600' : 'bg-rose-500 pulse'}"></span>
-          ${diterima ? 'Data diterima' : 'no data'}
+        <span class="aw-diag-badge inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full ${badgeClass}">
+          <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
+          ${label}
         </span>
       </div>
     `;
