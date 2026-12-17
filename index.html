@@ -77,6 +77,8 @@
   @keyframes awBarGlow{0%{background-position:-120% 0}100%{background-position:220% 0}}
   @keyframes awPop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
   @keyframes awBreath{0%,100%{box-shadow:0 0 0 0 rgba(23,107,99,.25)}50%{box-shadow:0 0 0 6px rgba(23,107,99,0)}}
+  @keyframes awRowIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes awAlertPulse{0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,.22)}50%{box-shadow:0 0 0 5px rgba(244,63,94,0)}}
 
   .aw-view-enter{animation:awViewIn .42s cubic-bezier(.22,1,.36,1) both}
   .aw-hero{background-size:180% 180%;animation:awShimmer 16s ease-in-out infinite alternate,awFadeUp .7s cubic-bezier(.22,1,.36,1) both}
@@ -107,6 +109,12 @@
 
   .aw-value-pop{animation:awPop .45s cubic-bezier(.22,1,.36,1)}
   .aw-status-pill{animation:awBreath 2.8s ease-in-out infinite}
+
+  .aw-diag-row{animation:awRowIn .35s cubic-bezier(.22,1,.36,1) both;transition:transform .22s cubic-bezier(.22,1,.36,1),background-color .2s ease,padding-left .22s ease}
+  .aw-diag-row:hover{background-color:#f4f7ef;padding-left:10px;transform:translateX(2px)}
+  .aw-diag-badge{transition:transform .25s cubic-bezier(.22,1,.36,1),background-color .25s ease,color .25s ease}
+  .aw-diag-row:hover .aw-diag-badge{transform:scale(1.04)}
+  .aw-nodata-pulse{animation:awAlertPulse 2.2s ease-in-out infinite}
 
   .bar{background-image:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.35) 50%,rgba(255,255,255,0) 100%);background-size:180px 100%;animation:awBarGlow 2.8s linear infinite}
 
@@ -503,9 +511,17 @@
     </div>
 
     <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
-      <h2 class="font-semibold">Status Sensor &amp; Debug</h2>
-      <p class="text-sm text-zinc-500 mt-1">Status berdasarkan ketersediaan kolom pada data telemetry terakhir.</p>
-      <div id="sensorDiagnostics" class="mt-4 space-y-2 text-sm"><p class="text-zinc-500">Menunggu data dari API...</p></div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-semibold">Status Sensor &amp; Debug</h2>
+          <p class="text-sm text-zinc-500 mt-1">Status real-time berdasarkan ketersediaan data &amp; kesegaran telemetry perangkat.</p>
+        </div>
+        <span id="diagRealtimeBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+          Menunggu data
+        </span>
+      </div>
+      <div id="sensorDiagnostics" class="mt-4 space-y-2 text-sm"><p class="text-zinc-500 py-2">no data</p></div>
       <p id="apiDebug" class="text-xs text-zinc-500 mt-4">API belum diperiksa.</p>
     </div>
   </section>
@@ -649,9 +665,10 @@ const S = {
 
 let lastRecordId = null;
 let lastRecordTimestamp = null;
+let lastDiagSnapshotKey = null;
 
 /* =========================
-1. UTILITAS
+1. UTILITAS & REALTIME SYNC
 ========================= */
 
 const numeric = value => {
@@ -713,10 +730,36 @@ function formatDuration(seconds) {
   return `${secs}d`;
 }
 
+function isTelemetryStale() {
+  if (!lastRecordTimestamp) return true;
+  const ts = new Date(lastRecordTimestamp).getTime();
+  if (!Number.isFinite(ts)) return true;
+  const sendIntervalMs = Number(S.controls?.send_interval_ms) || 30000;
+  const staleThresholdMs = Math.max(60000, sendIntervalMs * 2);
+  return (Date.now() - ts) > staleThresholdMs;
+}
+
+function syncRealtimeStatus() {
+  const hasTimestamp = Boolean(lastRecordTimestamp);
+  const ageMs = hasTimestamp ? (Date.now() - new Date(lastRecordTimestamp).getTime()) : Infinity;
+  const stale = isTelemetryStale();
+
+  if (!hasTimestamp) {
+    setOnline(false, 'Menunggu data perangkat');
+  } else if (ageMs > 60000 || stale) {
+    setOnline(false, 'Data terlambat · periksa perangkat');
+  } else {
+    setOnline(true, 'Online - ESP32-AIRWATCH');
+  }
+
+  renderDiagnostics(S.latest);
+}
+
 function tickClock() {
   const now = new Date();
   $('clock').textContent = fmtTime(now) + ' WIB';
   $('dateStr').textContent = formatDate(now);
+  syncRealtimeStatus();
 }
 
 function setOnline(online, message) {
@@ -998,11 +1041,37 @@ function updateDashboardUI(row) {
 }
 
 /* =========================
-6. DIAGNOSTIK SENSOR
+6. DIAGNOSTIK SENSOR REALTIME
 ========================= */
 
 function renderDiagnostics(row) {
-  const values = normalizeRow(row);
+  const sourceRow = row || S.latest;
+  const stale = isTelemetryStale();
+  const badgeEl = $('diagRealtimeBadge');
+
+  if (!sourceRow || stale) {
+    if (badgeEl) {
+      badgeEl.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 aw-nodata-pulse';
+      badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 pulse"></span>${!sourceRow ? 'no data' : 'no data · perangkat offline/terlambat'}`;
+    }
+  } else if (badgeEl) {
+    badgeEl.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 pulse"></span>Data diterima · live`;
+  }
+
+  if (!sourceRow) {
+    $('sensorDiagnostics').innerHTML = `
+      <div class="aw-diag-row flex items-center justify-between border border-rose-100 bg-rose-50/40 rounded-lg px-3 py-2.5">
+        <span class="font-medium text-zinc-700">Telemetry Perangkat</span>
+        <span class="aw-diag-badge aw-nodata-pulse inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500 pulse"></span>no data
+        </span>
+      </div>
+    `;
+    return;
+  }
+
+  const values = normalizeRow(sourceRow);
   const fields = [
     ['DHT22 · Suhu', values.temperature],
     ['DHT22 · Kelembapan', values.humidity],
@@ -1012,14 +1081,32 @@ function renderDiagnostics(row) {
     ['MQ135 · ADC', values.gas_raw]
   ];
 
-  $('sensorDiagnostics').innerHTML = fields.map(([name, value]) => `
-    <div class="flex items-center justify-between border-b border-zinc-100 py-2">
-      <span>${name}</span>
-      <span class="text-xs ${value === null ? 'text-zinc-400' : 'text-zinc-900'}">
-        ${value === null ? 'Belum tersedia' : 'Data diterima'}
-      </span>
-    </div>
-  `).join('');
+  const states = fields.map(([, val]) => (val !== null && !stale ? 'ok' : 'nodata'));
+  const snapshotKey = `${lastRecordId ?? 'none'}|${stale ? 'stale' : 'live'}|${states.join(',')}`;
+
+  // Hindari mereset animasi masuk baris tiap detik jika status belum berubah
+  if (snapshotKey === lastDiagSnapshotKey && $('sensorDiagnostics').children.length === fields.length) {
+    return;
+  }
+  lastDiagSnapshotKey = snapshotKey;
+
+  $('sensorDiagnostics').innerHTML = fields.map(([name, value], idx) => {
+    const diterima = value !== null && !stale;
+    const delayMs = idx * 55;
+    return `
+      <div style="animation-delay:${delayMs}ms" class="aw-diag-row flex items-center justify-between border-b border-zinc-100 py-2.5 px-2 rounded-lg">
+        <span class="font-medium text-zinc-700">${name}</span>
+        <span class="aw-diag-badge inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full ${
+          diterima
+            ? 'bg-emerald-100 text-emerald-800'
+            : 'bg-rose-100 text-rose-700 aw-nodata-pulse'
+        }">
+          <span class="w-1.5 h-1.5 rounded-full ${diterima ? 'bg-emerald-600' : 'bg-rose-500 pulse'}"></span>
+          ${diterima ? 'Data diterima' : 'no data'}
+        </span>
+      </div>
+    `;
+  }).join('');
 }
 
 /* =========================
@@ -1049,20 +1136,19 @@ async function fetchRealData() {
       ordered.forEach(updateDashboardUI);
       lastRecordId = newestId;
       lastRecordTimestamp = newest.created_at;
+    } else if (!S.latest) {
+      S.latest = newest;
+      lastRecordTimestamp = newest.created_at;
     }
 
-    const ageMs = Date.now() - new Date(lastRecordTimestamp).getTime();
-    if (ageMs > 60000) {
-      setOnline(false, 'Data terlambat · periksa perangkat');
-    } else {
-      setOnline(true, 'Online - ESP32-AIRWATCH');
-    }
+    syncRealtimeStatus();
 
     $('apiDebug').textContent =
       `API berhasil · ${rows.length} baris diterima · ID terbaru ${newest.id ?? '-'} · pembaruan ${fmtTime(new Date())} WIB`;
 
   } catch (error) {
     setOnline(false, 'Offline - koneksi data bermasalah');
+    renderDiagnostics(S.latest);
     $('bannerTitle').textContent = 'Data perangkat belum tersedia';
     $('bannerMsg').textContent = error.message + '. Periksa koneksi ESP32, Edge Function, dan API Vercel.';
     $('apiDebug').textContent = 'API gagal: ' + error.message;
@@ -1717,6 +1803,7 @@ function showView(view) {
   if (view === 'settings') {
     loadLimits();
     fetchLatestDiagnostic();
+    syncRealtimeStatus();
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
