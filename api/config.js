@@ -1,4 +1,3 @@
-
 import crypto from "crypto";
 
 export default async function handler(req, res) {
@@ -32,7 +31,8 @@ export default async function handler(req, res) {
     "config_interval_ms",
     "display_interval_ms",
     "buzzer_enabled",
-    "oled_enabled"
+    "oled_enabled",
+    "run_diagnostic"
   ];
 
   // Field yang boleh diperbarui.
@@ -58,7 +58,8 @@ export default async function handler(req, res) {
   const booleanFields = [
     "gas_alarm_enabled",
     "buzzer_enabled",
-    "oled_enabled"
+    "oled_enabled",
+    "run_diagnostic"
   ];
 
   const headers = {
@@ -124,7 +125,6 @@ export default async function handler(req, res) {
     // =====================================
 
     if (req.method === "POST") {
-      // Proteksi perubahan konfigurasi.
       const token = req.headers["x-admin-token"];
 
       if (!isValidAdminToken(token)) {
@@ -152,7 +152,7 @@ export default async function handler(req, res) {
 
       // Validasi angka.
       for (const [field, range] of Object.entries(numericRules)) {
-        if (updates[field] === undefined) continue;
+        if (updates[field] === undefined || updates[field] === null) continue;
 
         const value = Number(updates[field]);
 
@@ -183,21 +183,21 @@ export default async function handler(req, res) {
         }
       }
 
-      // Validasi SSID.
+      // Validasi SSID & password saat mengganti jaringan.
       if (updates.wifi_ssid !== undefined) {
         if (
           typeof updates.wifi_ssid !== "string" ||
-          updates.wifi_ssid.length < 1 ||
-          updates.wifi_ssid.length > 32
+          updates.wifi_ssid.trim().length < 1 ||
+          updates.wifi_ssid.trim().length > 32
         ) {
           return res.status(400).json({
             success: false,
             error: "Invalid Wi-Fi SSID"
           });
         }
+        updates.wifi_ssid = updates.wifi_ssid.trim();
       }
 
-      // Validasi password.
       if (updates.wifi_password !== undefined) {
         if (
           typeof updates.wifi_password !== "string" ||
@@ -210,8 +210,6 @@ export default async function handler(req, res) {
         }
       }
 
-      // SSID dan password harus dikirim bersamaan
-      // ketika mengganti jaringan.
       if (
         updates.wifi_ssid !== undefined &&
         updates.wifi_password === undefined
@@ -232,8 +230,7 @@ export default async function handler(req, res) {
         });
       }
 
-      // Ambil konfigurasi lama untuk validasi
-      // hubungan min_humidity dan max_humidity.
+      // Validasi hubungan min_humidity dan max_humidity.
       const currentResponse = await fetch(
         configUrl(["min_humidity", "max_humidity"]),
         { headers }
@@ -260,10 +257,14 @@ export default async function handler(req, res) {
       const current = currentResult[0];
 
       const minHumidity =
-        updates.min_humidity ?? current.min_humidity;
+        updates.min_humidity !== undefined
+          ? updates.min_humidity
+          : current.min_humidity;
 
       const maxHumidity =
-        updates.max_humidity ?? current.max_humidity;
+        updates.max_humidity !== undefined
+          ? updates.max_humidity
+          : current.max_humidity;
 
       if (
         minHumidity !== null &&
