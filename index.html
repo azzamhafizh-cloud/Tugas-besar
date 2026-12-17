@@ -129,7 +129,7 @@
     </button>
   </nav>
   <div class="p-4 border-t border-zinc-800 text-xs text-zinc-500 space-y-1">
-    <p>Firmware <span id="sidebarFwVersion" class="text-zinc-300">-</span></p>
+    <p>Node <span id="sidebarFwVersion" class="text-zinc-300">ESP32-AIRWATCH</span></p>
     <p>ESP32 · Multi-sensor</p>
   </div>
 </aside>
@@ -246,10 +246,10 @@
     <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-semibold">Status Perangkat</h2>
-        <span id="dashOtaBadge" class="text-xs rounded-full bg-[#e6f0eb] text-[#155e55] px-3 py-1 font-medium">Rilis OTA Aktif: Memuat...</span>
+        <span id="dashControlBadge" class="text-xs rounded-full bg-[#e6f0eb] text-[#155e55] px-3 py-1 font-medium">Buzzer: - · OLED: -</span>
       </div>
       <p class="text-sm text-zinc-600 mt-2">Dashboard membaca data telemetry asli dari ESP32 melalui Supabase. Parameter yang belum dikirim perangkat akan ditandai belum tersedia.</p>
-      <p class="text-xs text-zinc-500 mt-2">Sensor yang direncanakan: PMS5003, MQ135, dan DHT22. Kelola rilis firmware OTA di menu <b>Pengaturan &amp; Kalibrasi</b>.</p>
+      <p class="text-xs text-zinc-500 mt-2">Sensor yang direncanakan: PMS5003, MQ135, dan DHT22. Kelola Wi-Fi, interval, buzzer/OLED, batas sensor, dan diagnostik di menu <b>Pengaturan &amp; Kalibrasi</b>.</p>
     </div>
 
     <!-- Charts -->
@@ -320,102 +320,123 @@
     </div>
   </section>
 
-  <!-- ============ VIEW 3: SETTINGS & OTA ============ -->
+  <!-- ============ VIEW 3: SETTINGS & REMOTE CONTROL ============ -->
   <section id="view-settings" class="space-y-6 hidden">
     <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
       <h2 class="font-semibold">Sumber Data Perangkat</h2>
-      <p class="text-sm text-zinc-600 mt-3">Dashboard mengambil data terbaru dari API Vercel yang membaca tabel telemetry di Supabase. Tidak ada data demo atau simulasi.</p>
+      <p class="text-sm text-zinc-600 mt-3">Dashboard mengambil data terbaru dari API Vercel yang membaca tabel telemetry &amp; konfigurasi di Supabase. Tidak ada data demo atau simulasi.</p>
       <div class="mt-4 rounded-md bg-zinc-50 border border-zinc-200 p-3 text-sm">
         <p><b>Alur data:</b></p>
-        <p class="mt-1">ESP32 + PMS5003 + MQ135 + DHT22 → Supabase Edge Function → Supabase Database → Vercel API → Dashboard</p>
-        <p class="text-xs text-zinc-500 mt-2">Endpoint: <code>/api/telemetry?limit=20</code> · <code>/api/ota/version</code> · <code>/api/ota/release</code></p>
+        <p class="mt-1">ESP32 + PMS5003 + MQ135 + DHT22 → Supabase Edge Function (<code>quick-processor</code>) → Supabase Database (<code>device_config</code> &amp; <code>device_logs</code>) → Vercel API → Dashboard</p>
+        <p class="text-xs text-zinc-500 mt-2">Endpoint: <code>/api/telemetry?limit=20</code> · <code>/api/config</code></p>
         <p class="text-xs text-zinc-500 mt-1">Pembaruan otomatis setiap 5 detik · waktu ditampilkan dalam WIB.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-sm">
-        <div class="border border-zinc-200 rounded-md p-3"><b>ESP32 DevKit</b><p class="text-xs text-zinc-500 mt-1">Pengolah data dan koneksi Wi-Fi</p></div>
+        <div class="border border-zinc-200 rounded-md p-3"><b>ESP32 DevKit</b><p class="text-xs text-zinc-500 mt-1">Pengolah data, NVS backup Wi-Fi, &amp; koneksi</p></div>
         <div class="border border-zinc-200 rounded-md p-3"><b>PMS5003</b><p class="text-xs text-zinc-500 mt-1">PM1.0, PM2.5, dan PM10</p></div>
         <div class="border border-zinc-200 rounded-md p-3"><b>MQ135 + DHT22</b><p class="text-xs text-zinc-500 mt-1">Gas ADC, suhu, dan kelembapan</p></div>
       </div>
     </div>
 
-    <!-- KARTU OTA FIRMWARE RELEASE (Terintegrasi dengan ota_releases & bucket airwatch-firmware) -->
+    <!-- KARTU WI-FI, INTERVAL & KONTROL PERANGKAT -->
     <div class="bg-white border border-zinc-200 rounded-lg shadow-sm p-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
-            <h2 class="font-semibold">OTA Firmware Release (Over-The-Air)</h2>
-            <span id="otaActiveBadge" class="text-xs rounded-full bg-zinc-100 text-zinc-700 px-2.5 py-0.5 font-medium">Memeriksa...</span>
+            <h2 class="font-semibold">Pengaturan Wi-Fi, Interval &amp; Kontrol Perangkat</h2>
+            <span id="remoteSyncBadge" class="text-xs rounded-full bg-[#e6f0eb] text-[#155e55] px-2.5 py-0.5 font-medium">Menunggu sinkronisasi</span>
           </div>
-          <p class="text-sm text-zinc-500 mt-1">Unggah file binary (<code>.bin</code>) ke private bucket <code>airwatch-firmware</code> melalui backend Vercel. ESP32 akan memverifikasi SHA-256 sebelum memperbarui firmware.</p>
+          <p class="text-sm text-zinc-500 mt-1">Atur target Wi-Fi (ESP32 otomatis menyimpan backup Wi-Fi lama dan melakukan rollback jika koneksi baru gagal), interval pembacaan/pengiriman/sinkronisasi, serta saklar buzzer dan OLED.</p>
         </div>
-        <button id="btnOtaRefresh" type="button" class="border border-zinc-300 text-xs px-3 py-1.5 rounded-full hover:bg-zinc-100">Muat Ulang Status OTA</button>
+        <button id="btnReloadRemote" type="button" class="border border-zinc-300 text-xs px-3 py-1.5 rounded-full hover:bg-zinc-100">Muat Ulang</button>
       </div>
 
-      <!-- Informasi Rilis Aktif dari /api/ota/version -->
+      <!-- Ringkasan Wi-Fi & Rollback Terakhir dari Diagnostik -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 text-sm">
         <div class="rounded-xl bg-[#f3f7f2] border border-[#e5e8df] p-3.5">
-          <p class="text-xs text-zinc-500">Versi Rilis Aktif</p>
-          <p id="otaCurrentVersion" class="text-lg font-bold text-[#155c55] mt-0.5 num">-</p>
-          <p id="otaCreatedAt" class="text-[11px] text-zinc-500 mt-1">Waktu rilis: -</p>
+          <p class="text-xs text-zinc-500">SSID Wi-Fi Aktif</p>
+          <p id="diagActiveSsid" class="text-base font-bold text-[#155c55] mt-0.5 truncate">-</p>
+          <p id="diagWifiRssi" class="text-[11px] text-zinc-500 mt-1">RSSI: - dBm</p>
         </div>
         <div class="rounded-xl bg-[#f3f7f2] border border-[#e5e8df] p-3.5">
-          <p class="text-xs text-zinc-500">Ukuran File Binary</p>
-          <p id="otaFileSize" class="text-lg font-bold text-zinc-900 mt-0.5 num">-</p>
-          <p id="otaFirmwarePath" class="text-[11px] text-zinc-500 mt-1 truncate">Path: -</p>
+          <p class="text-xs text-zinc-500">Backup Wi-Fi (Rollback)</p>
+          <p id="diagBackupSsid" class="text-base font-bold text-zinc-900 mt-0.5 truncate">-</p>
+          <p id="diagPendingTest" class="text-[11px] text-zinc-500 mt-1">Status uji Wi-Fi: -</p>
         </div>
         <div class="rounded-xl bg-[#f3f7f2] border border-[#e5e8df] p-3.5">
-          <p class="text-xs text-zinc-500">SHA-256 Checksum</p>
-          <p id="otaSha256" class="text-xs font-mono font-semibold text-zinc-800 mt-1.5 break-all">-</p>
+          <p class="text-xs text-zinc-500">Uptime &amp; Free Heap</p>
+          <p id="diagUptime" class="text-base font-bold text-zinc-900 mt-0.5 num">-</p>
+          <p id="diagFreeHeap" class="text-[11px] text-zinc-500 mt-1">Free heap: -</p>
         </div>
         <div class="rounded-xl bg-[#f3f7f2] border border-[#e5e8df] p-3.5">
-          <p class="text-xs text-zinc-500">Catatan Pembaruan</p>
-          <p id="otaReleaseNotes" class="text-xs text-zinc-700 mt-1 line-clamp-3">-</p>
+          <p class="text-xs text-zinc-500">Diagnostik Terakhir</p>
+          <p id="diagLastTime" class="text-sm font-semibold text-zinc-800 mt-1">-</p>
+          <p id="diagReason" class="text-[11px] text-zinc-500 mt-1 truncate">-</p>
         </div>
       </div>
 
-      <!-- Form Upload Rilis Baru (Dilindungi x-admin-token) -->
-      <form id="otaReleaseForm" class="mt-5 pt-5 border-t border-zinc-100 space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <label class="text-sm">
-            Versi Firmware
-            <input id="otaVersionInput" type="text" required placeholder="Contoh: v1.1.0" pattern="^v?\d+\.\d+\.\d+(-[a-zA-Z0-9._-]+)?$" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm">
-            <span class="text-[11px] text-zinc-400">Harus berbeda/lebih baru dari versi aktif</span>
-          </label>
-          <label class="text-sm md:col-span-2">
-            File Binary Firmware (<code>.bin</code>)
-            <input id="otaFileInput" type="file" accept=".bin,application/octet-stream" required class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-1.5 text-sm bg-white file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#e6f0eb] file:text-[#155e55] hover:file:bg-[#dcece6]">
-            <span id="otaFileMeta" class="text-[11px] text-zinc-400">Arduino IDE: Sketch → Export Compiled Binary (.bin), maks. 4 MB.</span>
-          </label>
+      <form id="remoteControlForm" class="mt-5 pt-5 border-t border-zinc-100 space-y-5">
+        <!-- Penggantian Wi-Fi -->
+        <div>
+          <h3 class="text-sm font-semibold text-zinc-800">Penggantian Wi-Fi &amp; Rollback Otomatis</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2.5">
+            <label class="text-sm">
+              SSID Wi-Fi Tujuan (<code>wifi_ssid</code>)
+              <input id="cfgWifiSsid" type="text" maxlength="64" placeholder="Kosongkan jika tidak ingin mengganti Wi-Fi" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm">
+              <span class="text-[11px] text-zinc-400">ESP32 menyimpan SSID lama sebagai backup &amp; rollback otomatis jika gagal 3x</span>
+            </label>
+            <label class="text-sm">
+              Password Wi-Fi Tujuan (<code>wifi_password</code>)
+              <input id="cfgWifiPassword" type="password" autocomplete="new-password" maxlength="64" placeholder="Masukkan password Wi-Fi baru" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm">
+              <span class="text-[11px] text-zinc-400">Biarkan kosong jika jaringan terbuka</span>
+            </label>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <label class="text-sm">
-            Admin OTA Token (<code>x-admin-token</code>)
-            <input id="otaAdminTokenInput" type="password" required autocomplete="off" placeholder="Masukkan token admin OTA" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm">
-            <span class="text-[11px] text-zinc-400">Wajib untuk otorisasi upload ke server</span>
-          </label>
-          <label class="text-sm md:col-span-2">
-            Catatan Pembaruan (<code>release_notes</code>)
-            <input id="otaNotesInput" type="text" maxlength="300" placeholder="Contoh: Perbaikan pembacaan PMS5003 dan stabilitas Wi-Fi" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm">
-          </label>
+        <!-- Interval Sensor, Telemetry & Sinkronisasi Konfigurasi -->
+        <div>
+          <h3 class="text-sm font-semibold text-zinc-800">Interval Sensor, Telemetry &amp; Sinkronisasi Konfigurasi</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-2.5">
+            <label class="text-sm">
+              Interval Sensor (ms)
+              <input id="cfgSensorInterval" type="number" min="2000" max="3600000" step="500" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm num">
+              <span class="text-[11px] text-zinc-400">Default: 10000 ms (min 2000 ms)</span>
+            </label>
+            <label class="text-sm">
+              Interval Telemetry (ms)
+              <input id="cfgSendInterval" type="number" min="5000" max="3600000" step="1000" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm num">
+              <span class="text-[11px] text-zinc-400">Default: 30000 ms (min 5000 ms)</span>
+            </label>
+            <label class="text-sm">
+              Interval Sinkronisasi Config (ms)
+              <input id="cfgConfigInterval" type="number" min="2000" max="3600000" step="500" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm num">
+              <span class="text-[11px] text-zinc-400">Default: 5000 ms (min 2000 ms)</span>
+            </label>
+            <label class="text-sm">
+              Interval Tampilan (ms)
+              <input id="cfgDisplayInterval" type="number" min="500" max="60000" step="100" class="block w-full mt-1 border border-zinc-300 rounded-md px-3 py-2 text-sm num">
+              <span class="text-[11px] text-zinc-400">Default: 1000 ms</span>
+            </label>
+          </div>
         </div>
 
-        <!-- Progress Upload & Hash -->
-        <div id="otaProgressWrap" class="hidden space-y-1.5">
-          <div class="flex justify-between text-xs text-zinc-600">
-            <span id="otaProgressLabel">Menghitung SHA-256 &amp; mengunggah...</span>
-            <span id="otaProgressPct" class="num font-semibold">0%</span>
-          </div>
-          <div class="h-2 bg-zinc-100 rounded-full overflow-hidden">
-            <div id="otaProgressBar" class="bar h-full bg-[#176b63] rounded-full" style="width:0%"></div>
-          </div>
+        <!-- Kontrol Buzzer & OLED -->
+        <div class="flex flex-wrap gap-6 pt-1">
+          <label class="flex items-center gap-3 text-sm cursor-pointer">
+            <input id="cfgBuzzerEnabled" type="checkbox" class="w-4 h-4 accent-zinc-900">
+            <span>Aktifkan Buzzer Alarm (<code>buzzer_enabled</code>)</span>
+          </label>
+          <label class="flex items-center gap-3 text-sm cursor-pointer">
+            <input id="cfgOledEnabled" type="checkbox" class="w-4 h-4 accent-zinc-900">
+            <span>Aktifkan Layar OLED (<code>oled_enabled</code>)</span>
+          </label>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <button id="btnOtaUpload" type="submit" class="bg-zinc-950 text-white text-sm px-5 py-2 rounded-md">Unggah &amp; Aktifkan Rilis</button>
-          <button id="btnOtaDeactivate" type="button" class="hidden border border-red-200 text-red-700 text-sm px-4 py-2 rounded-full hover:bg-red-50">Nonaktifkan Rilis Aktif</button>
+          <button id="btnSaveRemote" type="submit" class="bg-zinc-950 text-white text-sm px-5 py-2 rounded-md">Simpan Pengaturan Perangkat</button>
+          <button id="btnTriggerDiagnostic" type="button" class="border border-zinc-300 text-sm px-4 py-2 rounded-full hover:bg-zinc-100">Jalankan Diagnostik Perangkat</button>
         </div>
-        <p id="otaStatusMessage" class="text-xs text-zinc-500" aria-live="polite">Mengambil status rilis OTA dari /api/ota/version...</p>
+        <p id="remoteControlMessage" class="text-xs text-zinc-500" aria-live="polite">Mengambil pengaturan perangkat...</p>
       </form>
     </div>
 
@@ -424,7 +445,7 @@
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 class="font-semibold">Batas Parameter</h2>
-          <p class="text-sm text-zinc-500 mt-1">Batas disimpan ke Supabase dan digunakan dashboard. Perangkat dapat menerapkannya setelah firmware membaca konfigurasi terbaru.</p>
+          <p class="text-sm text-zinc-500 mt-1">Batas disimpan ke Supabase dan digunakan dashboard serta firmware saat sinkronisasi konfigurasi.</p>
         </div>
         <span id="configSyncStatus" class="text-xs text-zinc-500">Memuat konfigurasi...</span>
       </div>
@@ -568,7 +589,17 @@ const S = {
     max_gas_raw: null,
     gas_alarm_enabled: false
   },
-  otaRelease: null,
+  controls: {
+    wifi_ssid: '',
+    wifi_password: '',
+    sensor_interval_ms: 10000,
+    send_interval_ms: 30000,
+    config_interval_ms: 5000,
+    display_interval_ms: 1000,
+    buzzer_enabled: true,
+    oled_enabled: true,
+    run_diagnostic: false
+  },
   labels: [],
   series: {
     temperature: [],
@@ -588,7 +619,7 @@ let lastRecordId = null;
 let lastRecordTimestamp = null;
 
 /* =========================
-   1. UTILITAS
+1. UTILITAS
 ========================= */
 
 const numeric = value => {
@@ -639,6 +670,17 @@ function formatBytes(bytes) {
   return `${(num / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function formatDuration(seconds) {
+  const s = numeric(seconds);
+  if (s === null || s < 0) return '-';
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = Math.floor(s % 60);
+  if (hrs > 0) return `${hrs}j ${mins}m ${secs}d`;
+  if (mins > 0) return `${mins}m ${secs}d`;
+  return `${secs}d`;
+}
+
 function tickClock() {
   const now = new Date();
   $('clock').textContent = fmtTime(now) + ' WIB';
@@ -675,7 +717,7 @@ function normalizeRow(row) {
 }
 
 /* =========================
-   2. STATUS KUALITAS UDARA
+2. STATUS KUALITAS UDARA
 ========================= */
 
 function statusFor(row) {
@@ -696,7 +738,7 @@ function statusFor(row) {
 }
 
 /* =========================
-   3. CHART
+3. CHART
 ========================= */
 
 Chart.defaults.font.family = 'ui-sans-serif, system-ui, sans-serif';
@@ -779,7 +821,7 @@ function clearSeries() {
 }
 
 /* =========================
-   4. STATISTIK
+4. STATISTIK
 ========================= */
 
 function calculateStats(values) {
@@ -842,7 +884,7 @@ function renderStats() {
 }
 
 /* =========================
-   5. DASHBOARD UTAMA
+5. DASHBOARD UTAMA
 ========================= */
 
 function updateDashboardUI(row) {
@@ -926,7 +968,7 @@ function updateDashboardUI(row) {
 }
 
 /* =========================
-   6. DIAGNOSTIK SENSOR
+6. DIAGNOSTIK SENSOR
 ========================= */
 
 function renderDiagnostics(row) {
@@ -952,7 +994,7 @@ function renderDiagnostics(row) {
 }
 
 /* =========================
-   7. AMBIL DATA API
+7. AMBIL DATA API
 ========================= */
 
 async function fetchRealData() {
@@ -999,7 +1041,7 @@ async function fetchRealData() {
 }
 
 /* =========================
-   8. TABEL LOG
+8. TABEL LOG
 ========================= */
 
 function updateLogTableHeader() {
@@ -1075,239 +1117,187 @@ $('btnCsv').addEventListener('click', () => {
 });
 
 /* =========================
-   9. OTA FIRMWARE RELEASE
-   Endpoint:
-   - GET  /api/ota/version
-   - POST /api/ota/release (header: x-admin-token)
-   - PATCH /api/ota/release (header: x-admin-token)
+9. KONTROL WI-FI, INTERVAL, BUZZER, OLED & DIAGNOSTIK
 ========================= */
 
-async function computeFileSha256(file) {
-  const buffer = await file.arrayBuffer();
-  const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+function applyControlsToForm() {
+  $('cfgWifiSsid').value = S.controls.wifi_ssid || '';
+  $('cfgWifiPassword').value = S.controls.wifi_password || '';
+  $('cfgSensorInterval').value = S.controls.sensor_interval_ms ?? 10000;
+  $('cfgSendInterval').value = S.controls.send_interval_ms ?? 30000;
+  $('cfgConfigInterval').value = S.controls.config_interval_ms ?? 5000;
+  $('cfgDisplayInterval').value = S.controls.display_interval_ms ?? 1000;
+  $('cfgBuzzerEnabled').checked = S.controls.buzzer_enabled !== false;
+  $('cfgOledEnabled').checked = S.controls.oled_enabled !== false;
+
+  $('dashControlBadge').textContent =
+    `Buzzer: ${S.controls.buzzer_enabled !== false ? 'ON' : 'OFF'} · OLED: ${S.controls.oled_enabled !== false ? 'ON' : 'OFF'}`;
 }
 
-function renderOtaRelease(rel) {
-  S.otaRelease = rel;
-  const badge = $('otaActiveBadge');
+function normalizeControls(data) {
+  return {
+    wifi_ssid: typeof data?.wifi_ssid === 'string' ? data.wifi_ssid : '',
+    wifi_password: typeof data?.wifi_password === 'string' ? data.wifi_password : '',
+    sensor_interval_ms: clamp(numeric(data?.sensor_interval_ms) ?? 10000, 2000, 3600000),
+    send_interval_ms: clamp(numeric(data?.send_interval_ms) ?? 30000, 5000, 3600000),
+    config_interval_ms: clamp(numeric(data?.config_interval_ms) ?? 5000, 2000, 3600000),
+    display_interval_ms: clamp(numeric(data?.display_interval_ms) ?? 1000, 500, 60000),
+    buzzer_enabled: data?.buzzer_enabled !== false,
+    oled_enabled: data?.oled_enabled !== false,
+    run_diagnostic: data?.run_diagnostic === true
+  };
+}
 
-  if (!rel || !rel.version) {
-    $('sidebarFwVersion').textContent = 'Belum ada';
-    $('dashOtaBadge').textContent = 'Rilis OTA: Belum ada';
-    $('otaCurrentVersion').textContent = '-';
-    $('otaCreatedAt').textContent = 'Waktu rilis: -';
-    $('otaFileSize').textContent = '-';
-    $('otaFirmwarePath').textContent = 'Path: -';
-    $('otaSha256').textContent = '-';
-    $('otaReleaseNotes').textContent = 'Belum ada rilis firmware aktif di ota_releases.';
-    badge.textContent = 'Belum ada rilis';
-    badge.className = 'text-xs rounded-full bg-zinc-100 text-zinc-700 px-2.5 py-0.5 font-medium';
-    $('btnOtaDeactivate').classList.add('hidden');
-    return;
-  }
+function renderDiagnosticSummary(diagRow) {
+  const details = diagRow && typeof diagRow.details === 'object' && diagRow.details !== null
+    ? diagRow.details
+    : {};
 
-  const active = rel.is_active !== false;
-  $('sidebarFwVersion').textContent = rel.version;
-  $('dashOtaBadge').textContent = `Rilis OTA Aktif: ${rel.version}`;
-  $('otaCurrentVersion').textContent = rel.version;
+  $('diagActiveSsid').textContent = details.wifi_ssid || S.controls.wifi_ssid || '-';
+  $('diagWifiRssi').textContent = details.wifi_rssi !== undefined
+    ? `RSSI: ${details.wifi_rssi} dBm`
+    : 'RSSI: - dBm';
 
-  const created = rel.created_at ? new Date(rel.created_at) : null;
-  $('otaCreatedAt').textContent = created && Number.isFinite(created.getTime())
-    ? `Dirilis ${fmtDateTime(created)}`
-    : 'Waktu rilis: -';
+  $('diagBackupSsid').textContent = details.has_backup_wifi && details.backup_wifi_ssid
+    ? details.backup_wifi_ssid
+    : 'Belum ada backup';
+  $('diagPendingTest').textContent = details.pending_wifi_test === true
+    ? 'Status uji Wi-Fi: Sedang diuji (rollback siap)'
+    : 'Status uji Wi-Fi: Stabil';
 
-  $('otaFileSize').textContent = formatBytes(rel.file_size);
-  $('otaFirmwarePath').textContent = `Path: ${rel.firmware_path || '-'}`;
-  $('otaSha256').textContent = rel.sha256 || '-';
-  $('otaReleaseNotes').textContent = rel.release_notes || 'Tidak ada catatan pembaruan.';
+  $('diagUptime').textContent = details.uptime_sec !== undefined
+    ? formatDuration(details.uptime_sec)
+    : '-';
+  $('diagFreeHeap').textContent = details.free_heap_bytes !== undefined
+    ? `Free heap: ${formatBytes(details.free_heap_bytes)}`
+    : 'Free heap: -';
 
-  if (active) {
-    badge.textContent = 'is_active = true';
-    badge.className = 'text-xs rounded-full bg-emerald-100 text-emerald-900 px-2.5 py-0.5 font-medium';
-    $('btnOtaDeactivate').classList.remove('hidden');
+  if (diagRow && diagRow.created_at) {
+    const dt = new Date(diagRow.created_at);
+    $('diagLastTime').textContent = Number.isFinite(dt.getTime()) ? fmtDateTime(dt) : '-';
   } else {
-    badge.textContent = 'Nonaktif';
-    badge.className = 'text-xs rounded-full bg-amber-100 text-amber-900 px-2.5 py-0.5 font-medium';
-    $('btnOtaDeactivate').classList.add('hidden');
+    $('diagLastTime').textContent = 'Belum ada laporan';
   }
+  $('diagReason').textContent = diagRow?.message || 'Menunggu laporan SYSTEM_DIAGNOSTIC';
 }
 
-async function fetchOtaVersion() {
+async function fetchLatestDiagnostic() {
   try {
-    const res = await fetch('/api/ota/version', { cache: 'no-store' });
+    const res = await fetch('/api/diagnostics?limit=1', { cache: 'no-store' });
+    if (!res.ok) return;
     const json = await res.json();
-
-    if (!res.ok) {
-      throw new Error(json.error || json.message || `HTTP ${res.status}`);
-    }
-
-    const release = json.data !== undefined ? json.data : (json.version ? json : null);
-    renderOtaRelease(release);
-    $('otaStatusMessage').textContent = release
-      ? `Rilis aktif ${release.version} dimuat dari /api/ota/version.`
-      : 'Belum ada rilis firmware aktif di database.';
-  } catch (err) {
-    $('otaActiveBadge').textContent = 'Gagal memuat';
-    $('otaActiveBadge').className = 'text-xs rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 font-medium';
-    $('otaStatusMessage').textContent = `Gagal memeriksa versi OTA: ${err.message}`;
-  }
-}
-
-$('otaFileInput').addEventListener('change', async () => {
-  const file = $('otaFileInput').files[0];
-  if (!file) {
-    $('otaFileMeta').textContent = 'Arduino IDE: Sketch → Export Compiled Binary (.bin), maks. 4 MB.';
-    return;
-  }
-  $('otaFileMeta').textContent = `Menghitung SHA-256 untuk ${file.name} (${formatBytes(file.size)})...`;
-  try {
-    const sha = await computeFileSha256(file);
-    $('otaFileMeta').textContent = `${file.name} · ${formatBytes(file.size)} · SHA-256: ${sha.slice(0, 16)}...`;
+    const list = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+    const diag = list.find(item => item.component === 'SYSTEM_DIAGNOSTIC') || list[0] || null;
+    renderDiagnosticSummary(diag);
   } catch {
-    $('otaFileMeta').textContent = `${file.name} · ${formatBytes(file.size)}`;
+    // Abaikan jika endpoint /api/diagnostics belum dibuat di Vercel
   }
-});
+}
 
-$('btnOtaRefresh').addEventListener('click', async () => {
-  $('otaStatusMessage').textContent = 'Memeriksa rilis aktif dari /api/ota/version...';
-  await fetchOtaVersion();
-});
+function readControlsFromForm() {
+  const wifiSsid = $('cfgWifiSsid').value.trim();
+  const wifiPassword = $('cfgWifiPassword').value;
+  const sensorInterval = numeric($('cfgSensorInterval').value.trim());
+  const sendInterval = numeric($('cfgSendInterval').value.trim());
+  const configInterval = numeric($('cfgConfigInterval').value.trim());
+  const displayInterval = numeric($('cfgDisplayInterval').value.trim());
 
-$('otaReleaseForm').addEventListener('submit', async e => {
+  if (sensorInterval === null || sensorInterval < 2000 || sensorInterval > 3600000) {
+    throw new Error('Interval sensor harus antara 2000 sampai 3600000 ms.');
+  }
+  if (sendInterval === null || sendInterval < 5000 || sendInterval > 3600000) {
+    throw new Error('Interval telemetry harus antara 5000 sampai 3600000 ms.');
+  }
+  if (configInterval === null || configInterval < 2000 || configInterval > 3600000) {
+    throw new Error('Interval sinkronisasi config harus antara 2000 sampai 3600000 ms.');
+  }
+  if (displayInterval === null || displayInterval < 500 || displayInterval > 60000) {
+    throw new Error('Interval tampilan harus antara 500 sampai 60000 ms.');
+  }
+
+  return {
+    wifi_ssid: wifiSsid || null,
+    wifi_password: wifiSsid ? (wifiPassword || null) : null,
+    sensor_interval_ms: Math.round(sensorInterval),
+    send_interval_ms: Math.round(sendInterval),
+    config_interval_ms: Math.round(configInterval),
+    display_interval_ms: Math.round(displayInterval),
+    buzzer_enabled: $('cfgBuzzerEnabled').checked,
+    oled_enabled: $('cfgOledEnabled').checked
+  };
+}
+
+$('remoteControlForm').addEventListener('submit', async e => {
   e.preventDefault();
-
-  const file = $('otaFileInput').files[0];
-  let version = $('otaVersionInput').value.trim();
-  const adminToken = $('otaAdminTokenInput').value.trim();
-  const releaseNotes = $('otaNotesInput').value.trim();
-
-  if (!file) {
-    $('otaStatusMessage').textContent = 'Pilih file binary (.bin) terlebih dahulu.';
-    return;
-  }
-  if (!file.name.toLowerCase().endsWith('.bin')) {
-    $('otaStatusMessage').textContent = 'Format file ditolak: wajib menggunakan file .bin.';
-    return;
-  }
-  if (file.size > 4 * 1024 * 1024) {
-    $('otaStatusMessage').textContent = 'Ukuran file melebihi batas maksimal 4 MB.';
-    return;
-  }
-  if (!adminToken) {
-    $('otaStatusMessage').textContent = 'Token admin OTA wajib diisi.';
-    return;
-  }
-  if (!version.startsWith('v')) version = 'v' + version;
-
-  // Simpan token di sessionStorage tab aktif agar praktis saat upload ulang
-  sessionStorage.setItem('aw_ota_admin_token', adminToken);
-
-  const btn = $('btnOtaUpload');
+  const btn = $('btnSaveRemote');
   btn.disabled = true;
-  btn.textContent = 'Memproses...';
-  $('otaProgressWrap').classList.remove('hidden');
-  $('otaProgressBar').style.width = '10%';
-  $('otaProgressPct').textContent = '10%';
-  $('otaProgressLabel').textContent = 'Menghitung SHA-256 checksum...';
+  btn.textContent = 'Menyimpan...';
+  $('remoteControlMessage').textContent = 'Mengirim pengaturan perangkat ke Supabase...';
 
   try {
-    const sha256 = await computeFileSha256(file);
-
-    const formData = new FormData();
-    formData.append('version', version);
-    formData.append('release_notes', releaseNotes);
-    formData.append('sha256', sha256);
-    formData.append('file_size', String(file.size));
-    formData.append('firmware', file);
-
-    $('otaProgressLabel').textContent = 'Mengunggah ke Vercel → Supabase Storage (airwatch-firmware)...';
-
-    await new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', '/api/ota/release', true);
-      xhr.setRequestHeader('x-admin-token', adminToken);
-
-      xhr.upload.onprogress = event => {
-        if (!event.lengthComputable) return;
-        const pct = Math.min(95, Math.max(15, Math.round((event.loaded / event.total) * 95)));
-        $('otaProgressBar').style.width = pct + '%';
-        $('otaProgressPct').textContent = pct + '%';
-      };
-
-      xhr.onload = () => {
-        let res = {};
-        try { res = JSON.parse(xhr.responseText || '{}'); } catch {}
-
-        if (xhr.status === 401 || xhr.status === 403) {
-          sessionStorage.removeItem('aw_ota_admin_token');
-          reject(new Error(res.error || 'Token admin tidak valid (Unauthorized).'));
-          return;
-        }
-        if (xhr.status < 200 || xhr.status >= 300 || res.success === false) {
-          reject(new Error(res.error || res.message || `Server mengembalikan HTTP ${xhr.status}`));
-          return;
-        }
-        $('otaProgressBar').style.width = '100%';
-        $('otaProgressPct').textContent = '100%';
-        $('otaProgressLabel').textContent = 'Rilis aktif tersimpan di ota_releases!';
-        resolve(res);
-      };
-
-      xhr.onerror = () => reject(new Error('Koneksi ke /api/ota/release gagal.'));
-      xhr.send(formData);
-    });
-
-    $('otaFileInput').value = '';
-    $('otaVersionInput').value = '';
-    $('otaNotesInput').value = '';
-    $('otaFileMeta').textContent = 'Arduino IDE: Sketch → Export Compiled Binary (.bin), maks. 4 MB.';
-    await fetchOtaVersion();
-    $('otaStatusMessage').textContent = `Rilis ${version} berhasil diunggah ke airwatch-firmware dan diaktifkan.`;
-  } catch (err) {
-    $('otaProgressWrap').classList.add('hidden');
-    $('otaStatusMessage').textContent = `Gagal mengunggah rilis OTA: ${err.message}`;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Unggah & Aktifkan Rilis';
-  }
-});
-
-$('btnOtaDeactivate').addEventListener('click', async () => {
-  if (!S.otaRelease || !S.otaRelease.id) return;
-
-  let adminToken = $('otaAdminTokenInput').value.trim() || sessionStorage.getItem('aw_ota_admin_token') || '';
-  if (!adminToken) {
-    adminToken = window.prompt('Masukkan Admin OTA Token untuk menonaktifkan rilis aktif:') || '';
-    if (!adminToken.trim()) return;
-    $('otaAdminTokenInput').value = adminToken.trim();
-  }
-
-  if (!confirm(`Nonaktifkan rilis ${S.otaRelease.version}? ESP32 tidak akan menarik update sampai rilis baru diaktifkan.`)) return;
-
-  try {
-    const res = await fetch('/api/ota/release', {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-admin-token': adminToken.trim()
-      },
-      body: JSON.stringify({ id: S.otaRelease.id, is_active: false })
+    const payload = readControlsFromForm();
+    const res = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ device_id: 'ESP32-AIRWATCH', ...payload })
     });
     const json = await res.json();
+
     if (!res.ok || json.success === false) {
       throw new Error(json.error || json.message || `HTTP ${res.status}`);
     }
-    await fetchOtaVersion();
-    $('otaStatusMessage').textContent = 'Rilis aktif berhasil dinonaktifkan.';
+
+    S.controls = normalizeControls(json.data || payload);
+    applyControlsToForm();
+    $('remoteSyncBadge').textContent = 'Tersimpan';
+    $('remoteSyncBadge').className = 'text-xs rounded-full bg-emerald-100 text-emerald-900 px-2.5 py-0.5 font-medium';
+    $('remoteControlMessage').textContent = 'Pengaturan perangkat berhasil disimpan. ESP32 akan menerapkannya pada siklus sinkronisasi berikutnya.';
   } catch (err) {
-    $('otaStatusMessage').textContent = `Gagal menonaktifkan rilis: ${err.message}`;
+    $('remoteSyncBadge').textContent = 'Gagal menyimpan';
+    $('remoteSyncBadge').className = 'text-xs rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 font-medium';
+    $('remoteControlMessage').textContent = `Gagal menyimpan pengaturan: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Simpan Pengaturan Perangkat';
   }
 });
 
+$('btnTriggerDiagnostic').addEventListener('click', async () => {
+  const btn = $('btnTriggerDiagnostic');
+  btn.disabled = true;
+  btn.textContent = 'Memicu Diagnostik...';
+  $('remoteControlMessage').textContent = 'Mengirim perintah diagnostik (run_diagnostic = true) ke perangkat...';
+
+  try {
+    const res = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ device_id: 'ESP32-AIRWATCH', run_diagnostic: true })
+    });
+    const json = await res.json();
+
+    if (!res.ok || json.success === false) {
+      throw new Error(json.error || json.message || `HTTP ${res.status}`);
+    }
+
+    $('remoteControlMessage').textContent = 'Perintah diagnostik terkirim. Menunggu ESP32 mengirim laporan SYSTEM_DIAGNOSTIC...';
+    setTimeout(fetchLatestDiagnostic, 6000);
+  } catch (err) {
+    $('remoteControlMessage').textContent = `Gagal memicu diagnostik: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Jalankan Diagnostik Perangkat';
+  }
+});
+
+$('btnReloadRemote').addEventListener('click', async () => {
+  $('remoteControlMessage').textContent = 'Memuat ulang pengaturan perangkat...';
+  await loadLimits();
+  await fetchLatestDiagnostic();
+});
+
 /* =========================
-   10. AI AIRWATCH
+10. AI AIRWATCH
 ========================= */
 
 async function callAIEndpoint(path, body = {}) {
@@ -1494,7 +1484,7 @@ $('btnDeleteAIChat').addEventListener('click', () => {
 });
 
 /* =========================
-   11. PENGATURAN BATAS
+11. PENGATURAN BATAS
 ========================= */
 
 const LIMIT_FIELDS = {
@@ -1541,14 +1531,20 @@ async function loadLimits() {
     }
 
     S.limits = normalizeConfig(result.data);
+    S.controls = normalizeControls(result.data);
     applyLimitsToForm();
+    applyControlsToForm();
     $('configSyncStatus').textContent = 'Tersinkron ke server';
     $('limitMessage').textContent = 'Konfigurasi berhasil dimuat dari Supabase.';
+    $('remoteSyncBadge').textContent = 'Tersinkron';
+    $('remoteSyncBadge').className = 'text-xs rounded-full bg-emerald-100 text-emerald-900 px-2.5 py-0.5 font-medium';
+    $('remoteControlMessage').textContent = 'Pengaturan Wi-Fi, interval, buzzer, dan OLED termuat.';
 
     if (S.latest) updateDashboardUI(S.latest);
   } catch (error) {
     $('configSyncStatus').textContent = 'Gagal tersinkron';
     $('limitMessage').textContent = `Gagal memuat konfigurasi: ${error.message}`;
+    $('remoteControlMessage').textContent = `Gagal memuat pengaturan perangkat: ${error.message}`;
   }
 }
 
@@ -1626,13 +1622,13 @@ $('saveLimits').addEventListener('click', saveLimits);
 $('reloadLimits').addEventListener('click', loadLimits);
 
 /* =========================
-   12. NAVIGASI & INIT
+12. NAVIGASI & INIT
 ========================= */
 
 const TITLES = {
   dashboard: 'Monitoring & Kontrol Kualitas Udara',
   analytics: 'Analitik & Statistik Data',
-  settings: 'Pengaturan, Kalibrasi & OTA',
+  settings: 'Pengaturan & Kalibrasi Perangkat',
   ai: 'AI AirWatch'
 };
 
@@ -1653,7 +1649,8 @@ function showView(view) {
     S.charts.particulate.resize();
   }
   if (view === 'settings') {
-    fetchOtaVersion();
+    loadLimits();
+    fetchLatestDiagnostic();
   }
 
   window.scrollTo({ top: 0 });
@@ -1682,9 +1679,6 @@ function startDashboard() {
   if (dashboardStarted) return;
   dashboardStarted = true;
 
-  const savedToken = sessionStorage.getItem('aw_ota_admin_token');
-  if (savedToken) $('otaAdminTokenInput').value = savedToken;
-
   createAdditionalStatsCards();
   updateLogTableHeader();
   initCharts();
@@ -1693,7 +1687,7 @@ function startDashboard() {
   renderStats();
   renderLog();
   loadLimits();
-  fetchOtaVersion();
+  fetchLatestDiagnostic();
   fetchRealData();
   setInterval(fetchRealData, 5000);
 }
